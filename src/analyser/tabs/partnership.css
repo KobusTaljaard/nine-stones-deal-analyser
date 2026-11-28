@@ -1,0 +1,4 @@
+/* Property partnership tab. Builds on the on-sale table styles (onSale.css). */
+.nsp-note { margin: 10px 0 0; color: var(--a-ink-soft); font-size: 13px; line-height: 1.4; }
+.nso-costs tr.nsp-bad th, .nso-costs tr.nsp-bad td { color: var(--a-bad); }
+.nsp-short { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-bad-bg); color: var(--a-bad); font-weight: 600; }
