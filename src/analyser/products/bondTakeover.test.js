@@ -123,9 +123,9 @@ describe("price vs market value", () => {
 
 describe("price band", () => {
   const zone = (p) => bandZone(p).id;
-  it("below R500k is amber, below the target band", () => {
+  it("below R500k is yellow, below the target band", () => {
     expect(zone(499_999)).toBe("below");
-    expect(bandZone(499_999)).toMatchObject({ tone: "amber", warn: true });
+    expect(bandZone(499_999)).toMatchObject({ tone: "yellow", warn: true });
   });
   it("R500k starts the band (yellow)", () => {
     expect(zone(500_000)).toBe("low");
@@ -141,15 +141,15 @@ describe("price band", () => {
     expect(bandZone(750_000).tone).toBe("green");
     expect(zone(1_499_999)).toBe("ideal");
   });
-  it("R1.5m+ is orange", () => {
+  it("R1.5m+ is yellow with a warning", () => {
     expect(zone(1_500_000)).toBe("high");
-    expect(bandZone(1_500_000)).toMatchObject({ tone: "orange", warn: true });
+    expect(bandZone(1_500_000)).toMatchObject({ tone: "yellow", warn: true });
     expect(zone(1_799_999)).toBe("high");
   });
-  it("R1.8m–R2m is red but not a No", () => {
+  it("R1.8m–R2m is yellow, a warning not a No", () => {
     expect(zone(1_800_000)).toBe("top");
     expect(zone(2_000_000)).toBe("top");
-    expect(bandZone(2_000_000)).toMatchObject({ tone: "red", warn: true });
+    expect(bandZone(2_000_000)).toMatchObject({ tone: "yellow", warn: true });
     expect(bandZone(2_000_000).no).toBeUndefined();
   });
   it("above R2m is a hard No", () => {
@@ -165,8 +165,8 @@ describe("price band", () => {
     expect(rule(big(500_000), "priceBand")).toMatchObject({ ok: true, warn: false });
     expect(rule(big(600_000), "priceBand")).toMatchObject({ ok: true, warn: false });
     expect(rule(big(750_000), "priceBand")).toMatchObject({ ok: true, warn: false, tone: "green" });
-    expect(rule(big(1_500_000), "priceBand")).toMatchObject({ ok: true, warn: true, tone: "orange" });
-    expect(rule(big(1_800_000), "priceBand")).toMatchObject({ ok: true, warn: true, tone: "red" });
+    expect(rule(big(1_500_000), "priceBand")).toMatchObject({ ok: true, warn: true, tone: "yellow" });
+    expect(rule(big(1_800_000), "priceBand")).toMatchObject({ ok: true, warn: true, tone: "yellow" });
     expect(big(2_000_000).verdict).toBe("yes");
     const over = big(2_000_001);
     expect(over.verdict).toBe("no");

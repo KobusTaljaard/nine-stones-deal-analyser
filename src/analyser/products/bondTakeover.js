@@ -23,15 +23,16 @@ export const PRICE_CAP = 2_000_000;
 // The purchase price band (SPEC §5). Each zone runs from `from` (inclusive) to
 // the next zone's `from` (exclusive), except "over", which starts just above
 // R2m: the red zone includes R2m itself. `tone` is what the UI paints:
-//   amber, yellow, lime (yellow shading into green), green, orange, red.
+//   yellow, lime (yellow shading into green), green, red. Colours mean the same
+//   on every tab: green fine, yellow a warning, red a No (Kobus, 2026-11-28).
 // `warn` zones give a Yes with a warning line; "over" is a hard No.
 export const PRICE_BAND = [
-  { id: "below", from: 0, tone: "amber", label: "Below the R500k–R2m target band", warn: true },
+  { id: "below", from: 0, tone: "yellow", label: "Below the R500k–R2m target band", warn: true },
   { id: "low", from: 500_000, tone: "yellow", label: "Low end of the band" },
   { id: "rising", from: 600_000, tone: "lime", label: "Approaching the ideal ~R750k" },
   { id: "ideal", from: 750_000, tone: "green", label: "Ideal range" },
-  { id: "high", from: 1_500_000, tone: "orange", label: "High end of the band", warn: true },
-  { id: "top", from: 1_800_000, tone: "red", label: "Top of the band (R1.8m–R2m)", warn: true },
+  { id: "high", from: 1_500_000, tone: "yellow", label: "High end of the band", warn: true },
+  { id: "top", from: 1_800_000, tone: "yellow", label: "Top of the band (R1.8m–R2m)", warn: true },
   { id: "over", from: PRICE_CAP, tone: "red", label: "Above R2m – hard No", no: true },
 ];
 

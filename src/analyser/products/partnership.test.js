@@ -58,21 +58,21 @@ describe("terms by deposit", () => {
     expect(t).toMatchObject({ zeroDeposit: true, maxPct: 1.2, settlementYears: null, minTermYears: 20 });
     expect(partnershipMaximum(deal()).maximum).toBe(1200000);
   });
-  it("5% deposit: 95% of market value, settlement after 10 years", () => {
+  it("5% deposit: 95% of market value, settlement after 15 years", () => {
     const t = partnershipTerms(deal({ depositValue: 5 }));
     expect(t.maxPct).toBeCloseTo(0.95, 10);
-    expect(t.settlementYears).toBe(10);
+    expect(t.settlementYears).toBe(15);
     expect(partnershipMaximum(deal({ depositValue: 5 })).maximum).toBe(950000);
   });
-  it("9.99% deposit: still 10 years; max rounded down to R5k", () => {
+  it("9.99% deposit: still 15 years; max rounded down to R5k", () => {
     const t = partnershipTerms(deal({ depositValue: 9.99 }));
-    expect(t.settlementYears).toBe(10);
+    expect(t.settlementYears).toBe(15);
     // 90.01% × R1m = R900 100 → R900 000
     expect(partnershipMaximum(deal({ depositValue: 9.99 })).maximum).toBe(900000);
   });
-  it("10% deposit: 90% of market value, settlement after 15 years", () => {
+  it("10% deposit: 90% of market value, settlement after 10 years", () => {
     const t = partnershipTerms(deal({ depositValue: 10 }));
-    expect(t.settlementYears).toBe(15);
+    expect(t.settlementYears).toBe(10);
     expect(t.minTermYears).toBe(null);
     expect(partnershipMaximum(deal({ depositValue: 10 })).maximum).toBe(900000);
   });
@@ -80,10 +80,10 @@ describe("terms by deposit", () => {
     const d = deal({ depositMode: "rand", depositValue: 80000 }); // 8%
     const t = partnershipTerms(d);
     expect(t.depositPct).toBeCloseTo(8, 10);
-    expect(t.settlementYears).toBe(10);
+    expect(t.settlementYears).toBe(15);
     expect(partnershipMaximum(d).maximum).toBe(920000);
     const d15 = deal({ depositMode: "rand", depositValue: 150000 }); // 15%
-    expect(partnershipTerms(d15).settlementYears).toBe(15);
+    expect(partnershipTerms(d15).settlementYears).toBe(10);
     expect(partnershipMaximum(d15).maximum).toBe(850000);
   });
   it("repairs come off the maximum before rounding down to R5k", () => {
@@ -207,5 +207,15 @@ describe("analysePartnership", () => {
     expect(r.verdict).toBe("yes");
     const pct = analysePartnership(deal({ depositValue: 5 }));
     expect(pct.cashYouNeed.total).toBe(65000);
+  });
+});
+
+describe("other loans", () => {
+  it("come off the monthly cash flow", async () => {
+    const { partnershipCashFlow } = await import("./partnership.js");
+    const base = { marketValue: 1_000_000, rentLow: 10_000, rentHigh: 10_000, depositMode: "pct", depositValue: 10, insurance: 0 };
+    const a = partnershipCashFlow(base, 900_000);
+    const b = partnershipCashFlow({ ...base, otherLoans: 1_000 }, 900_000);
+    expect(a.net - b.net).toBeCloseTo(1_000, 2);
   });
 });

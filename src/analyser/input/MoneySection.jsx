@@ -61,6 +61,8 @@ export default function MoneySection({ deal, set }) {
         <MoneyField label="Levies incl. special levies (monthly)" value={deal.levies} onChange={(v) => set({ levies: v })} />
         <MoneyField label="Insurance (monthly)" value={deal.insurance} onChange={(v) => set({ insurance: v })}
           hint="Default R500 a month." />
+        <MoneyField label="Other loans (monthly)" value={deal.otherLoans} onChange={(v) => set({ otherLoans: v })}
+          hint="Any other loans on the property. Used in the partnership cash flow." />
         <MoneyField label="Arrears (rates and levies)" value={deal.arrears} onChange={(v) => set({ arrears: v })} />
       </Section>
       <Section title="Seller">

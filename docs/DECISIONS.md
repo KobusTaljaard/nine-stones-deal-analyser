@@ -214,3 +214,12 @@ There is no disbursement buffer. Rates and levy clearance (the full outstanding 
 - **Rounding:** every maximum offer is rounded **down** to the nearest R5 000.
 - **Contract mismatch flag:** red when the lead's seller name isn't among the registered owners typed from the property report. The comparison ignores capitals and spacing.
 - **Contract price:** the agreed price from the Input tab, otherwise that product's maximum offer. If the agreed price is above the maximum offer, there's a red warning, but the PDF can still be generated.
+
+## Corrections (2026-11-28, while building)
+
+- **Earliest settlement (partnership) is the other way round.** The lower deposit has the later settlement: deposit above 0% and under 10% = **15 years**; 10% or more = **10 years**. 0% stays: no early settlement, minimum term 20 years. This replaces the table in round 2.
+- **Colours mean the same on every tab:** green = fine, yellow = warning (still a Yes), red = No. On the bond takeover price band, R1.5m–R2m is yellow with a warning (no orange, and R1.8m–R2m is not red); only above R2m is red, a hard No. Below R500k is yellow with a warning.
+- **Seller shortfall** (price below bond + arrears) is a warning, not a No: the seller can choose to pay in.
+- **On-sale maximum:** the 70% rule (70% of ARV − fee − repairs − acquisition costs) sets the most Kobus can pay. The three exits are shown for information. The offer is the seller's price when that is lower.
+- **Other loans:** new Input field (monthly), deducted in the partnership net cash flow.
+- **Occupancy dial** shows on every product tab.

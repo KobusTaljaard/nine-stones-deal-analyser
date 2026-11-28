@@ -1,7 +1,8 @@
 import { toNum } from "../num.js";
 
 // Money and seller section of the deal (SPEC §2, DECISIONS "Seller side").
-// Monthly amounts: bondInstalment, rates, levies (incl. special levies), insurance.
+// Monthly amounts: bondInstalment, rates, levies (incl. special levies), insurance,
+// otherLoans (any other loans on the property; partnership cash flow).
 // Once-off amounts: bondBalance, arrears, askingPrice, deposit.
 // Per-product agreed prices live with the products, not here.
 export const DEPOSIT_MODES = ["rand", "pct"];
@@ -13,6 +14,7 @@ export const defaults = {
   levies: 0,
   arrears: 0,
   insurance: 500,
+  otherLoans: 0,
   agentInvolved: false,
   commissionPct: 7.5,
   askingPrice: 0,

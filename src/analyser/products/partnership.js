@@ -58,11 +58,11 @@ export function partnershipTerms(deal) {
       zeroDeposit: false,
       maxPct: Math.max(0, 1 - pct / 100),
       rule: `(100% − ${formatPct(pct)} deposit) × market value`,
-      settlementYears: pct < 10 ? 10 : 15,
+      settlementYears: pct < 10 ? 15 : 10,
       minTermYears: null,
       settlement: pct < 10
-        ? "Earliest settlement after 10 years (deposit under 10%)"
-        : "Earliest settlement after 15 years (deposit 10% or more)",
+        ? "Earliest settlement after 15 years (deposit under 10%)"
+        : "Earliest settlement after 10 years (deposit 10% or more)",
     };
   }
   return {
@@ -111,6 +111,7 @@ export function partnershipCashFlow(deal, price) {
     { id: "rates", label: "Rates", note: "Monthly", amount: -toNum(d.rates) },
     { id: "levies", label: "Levies", note: "Including special levies", amount: -toNum(d.levies) },
     { id: "insurance", label: "Insurance", note: "Monthly", amount: -insuranceOf(d) },
+    { id: "otherLoans", label: "Other loans", note: "Monthly", amount: -toNum(d.otherLoans) },
     { id: "maintenance", label: "Maintenance", note: "5% of rent", amount: -MAINTENANCE_PCT * rent },
     { id: "vacancy", label: "Vacancy", note: "5% of rent", amount: -VACANCY_PCT * rent },
   ];
