@@ -1,0 +1,12 @@
+/* Repair tick-list. Spans the whole section grid; uses the analyser's tokens. */
+.nsa-repairs { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
+.nsa-repair-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nsa-repair { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--a-line); border-radius: 8px; background: #fff; cursor: pointer; }
+.nsa-repair.on { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.nsa-repair input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--a-accent); }
+.nsa-repair-label { flex: 1; min-width: 0; font-weight: 600; }
+.nsa-repair-amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nsa-repair-amt.muted { color: var(--a-ink-soft); font-style: italic; font-size: 13px; }
+.nsa-repair-total { display: flex; justify-content: space-between; padding: 8px 12px 0;
+  border-top: 1px solid var(--a-line); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
