@@ -1,5 +1,5 @@
 import { toNum } from "../num.js";
-import { commissionRand } from "../model/money.js";
+import { commissionRand, arrearsOf } from "../model/money.js";
 
 // Seller side (DECISIONS "Seller side", "Bond cancellation", "Deeds Office fees").
 // The seller pays all of these out of Kobus's price; none of them reduce that price.
@@ -22,7 +22,20 @@ export function sellerNet(deal, price) {
   const bondBalance = Math.max(0, toNum(d.bondBalance));
   const cancellation = bondCancellationCost(d);
   const commission = commissionRand(d, p);
-  const arrears = Math.max(0, toNum(d.arrears));
-  const net = p - bondBalance - cancellation - commission - arrears;
-  return { price: p, bondBalance, cancellation, commission, arrears, net, shortfall: Math.max(0, -net) };
+  // Kept separate (Kobus, 2026-11-28). Rates and levies arrears are the
+  // seller's cost (clearance); bond arrears are settled with the bond.
+  const a = arrearsOf(d);
+  const net = p - bondBalance - a.bond - cancellation - commission - a.rates - a.levies;
+  return {
+    price: p,
+    bondBalance,
+    bondArrears: a.bond,
+    cancellation,
+    commission,
+    ratesArrears: a.rates,
+    leviesArrears: a.levies,
+    arrears: a.total,
+    net,
+    shortfall: Math.max(0, -net),
+  };
 }

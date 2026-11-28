@@ -11,7 +11,23 @@ export const defaults = {
   areaScore: null,
   conditionScore: null,
   occupancyScore: null,
+  neverBuyCondition: "",
 };
+
+// Property types Kobus never buys, whatever the scores (Kobus, 2026-11-28):
+// a hard No on every product, like area 1 and occupancy 1. Stored in
+// neverBuyCondition; "" means none of these.
+export const NEVER_BUY_CONDITIONS = {
+  dilapidated: "Dilapidated house",
+  unfinished: "Unfinished house",
+  vacantLand: "Vacant land",
+};
+
+// The never-buy property type, or null when none (or an unknown value) is set.
+export function neverBuyConditionOf(deal) {
+  const v = deal ? deal.neverBuyCondition : "";
+  return typeof v === "string" && Object.prototype.hasOwnProperty.call(NEVER_BUY_CONDITIONS, v) ? v : null;
+}
 
 // The single source of truth for the scale text shown beside each picker.
 // `confirm: true` marks wording that is not in the spec yet and needs Kobus to confirm.
@@ -29,7 +45,7 @@ export const SCALES = {
   },
   conditionScore: {
     label: "Condition",
-    note: "Never: dilapidated, unfinished houses, vacant land.",
+    note: "Never buy dilapidated or unfinished houses, or vacant land: mark it under \"Never-buy property\" below.",
     levels: {
       5: { text: "Perfect" },
       4: { text: "Cosmetic only – paint and minor fixes", confirm: true },
@@ -56,8 +72,10 @@ export function scoreOf(deal, key) {
   return Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
 }
 
-// Area 1 or Occupancy 1 is a hard No on every product (DECISIONS "Scores").
+// Area 1, Occupancy 1, or a dilapidated house, unfinished house or vacant land
+// is a hard No on every product (DECISIONS "Scores" and "Corrections").
 export function isNeverBuy(deal) {
+  if (neverBuyConditionOf(deal) !== null) return true;
   return SCORE_KEYS.some((key) => {
     const s = scoreOf(deal, key);
     return s !== null && !!SCALES[key].levels[s].neverBuy;

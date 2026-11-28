@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { rand } from "../num.js";
+import BondTakeoverTab from "../tabs/BondTakeoverTab.jsx";
 import {
   analyseBondTakeover,
   maximumOffer,
@@ -18,7 +21,9 @@ const base = {
   askingPrice: 800_000,
   bondBalance: 600_000,
   bondInstalment: 9_000,
-  arrears: 0,
+  ratesArrears: 0,
+  leviesArrears: 0,
+  bondArrears: 0,
   rentLow: 9_000,
   rentHigh: 11_000,
   areaScore: 4,
@@ -191,33 +196,72 @@ describe("price band", () => {
 });
 
 describe("cash you need", () => {
-  it("is seller's equity plus the R15 000 recordal fee", () => {
-    const c = cashYouNeed(deal({ arrears: 20_000 }), 800_000);
-    expect(c.equity).toBe(180_000);
-    expect(c.sellerEquity).toBe(180_000);
+  it("is the agreed deposit plus the R15 000 recordal fee, not the seller's equity", () => {
+    const c = cashYouNeed(deal({ depositMode: "rand", depositValue: 25_000 }), 800_000);
+    expect(c.deposit).toBe(25_000);
     expect(c.recordalFee).toBe(RECORDAL_FEE);
-    expect(c.total).toBe(195_000);
+    expect(c.total).toBe(40_000);
+    expect(c.balance).toBe(775_000);
+  });
+  it("aims at a R0 deposit: cash you need is then the recordal fee alone", () => {
+    const c = cashYouNeed(deal(), 800_000);
+    expect(c.deposit).toBe(0);
+    expect(c.total).toBe(RECORDAL_FEE);
+    expect(c.balance).toBe(800_000);
+  });
+  it("a % deposit is converted with market value", () => {
+    const c = cashYouNeed(deal({ depositMode: "pct", depositValue: 2 }), 800_000);
+    expect(c.deposit).toBe(20_000);
+    expect(c.balance).toBe(780_000);
+  });
+  it("lists bond balance and each arrears type separately against the price", () => {
+    const c = cashYouNeed(deal({ ratesArrears: 5_000, leviesArrears: 3_000, bondArrears: 12_000 }), 800_000);
+    expect(c).toMatchObject({ bondBalance: 600_000, bondArrears: 12_000, ratesArrears: 5_000, leviesArrears: 3_000 });
+    expect(c.owed).toBe(620_000);
+    expect(c.equity).toBe(180_000);
     expect(c.shortfall).toBe(0);
   });
-  it("shows a shortfall when the price is below bond + arrears", () => {
-    const c = cashYouNeed(deal({ bondBalance: 790_000, arrears: 30_000 }), 800_000);
+  it("arrears don't change the cash you need", () => {
+    const c = cashYouNeed(deal({ bondArrears: 50_000, depositValue: 10_000 }), 800_000);
+    expect(c.total).toBe(10_000 + RECORDAL_FEE);
+  });
+  it("shows a shortfall when the price is below bond + all arrears", () => {
+    const c = cashYouNeed(deal({ bondBalance: 790_000, bondArrears: 10_000, ratesArrears: 15_000, leviesArrears: 5_000 }), 800_000);
     expect(c.equity).toBe(-20_000);
     expect(c.sellerEquity).toBe(0);
     expect(c.shortfall).toBe(20_000);
     expect(c.total).toBe(RECORDAL_FEE);
   });
+  it("reads an old single arrears as rates arrears", () => {
+    const c = cashYouNeed(deal({ arrears: 20_000 }), 800_000);
+    expect(c.ratesArrears).toBe(20_000);
+    expect(c.sellerEquity).toBe(180_000);
+  });
   it("no shortfall at exactly bond + arrears", () => {
     expect(cashYouNeed(deal({ bondBalance: 800_000 }), 800_000)).toMatchObject({ equity: 0, shortfall: 0 });
   });
   it("is worked out at the offer", () => {
-    const r = analyseBondTakeover(deal({ askingPrice: 950_000, bondBalance: 0 }));
+    const r = analyseBondTakeover(deal({ askingPrice: 950_000, bondBalance: 0, depositValue: 30_000 }));
     expect(r.offer).toBe(900_000);
-    expect(r.cash.total).toBe(915_000);
+    expect(r.cash.total).toBe(45_000);
+    expect(r.cash.balance).toBe(870_000);
   });
   it("the recordal fee doesn't change the maximum or the Yes/No", () => {
     const r = analyseBondTakeover(deal({ askingPrice: 900_000 }));
     expect(r.maximumOffer).toBe(900_000);
     expect(r.verdict).toBe("yes");
+  });
+  it("the tab shows the deposit, the balance and each arrears line, with a yellow shortfall", () => {
+    const d = deal({ bondBalance: 790_000, bondArrears: 10_000, ratesArrears: 15_000, leviesArrears: 5_000, depositValue: 12_000 });
+    const html = renderToStaticMarkup(createElement(BondTakeoverTab, { deal: d }));
+    expect(html).toContain("Aim for R0; covers arrears, moving costs or other debt as agreed");
+    expect(html).toContain("Balance paid by instalments");
+    expect(html).toContain(rand(788_000));
+    expect(html).toContain(rand(27_000));
+    for (const label of ["Bond arrears", "Rates arrears", "Levies arrears"]) expect(html).toContain(label);
+    expect(html).toContain("nsb-short-box");
+    expect(html).toContain(`Shortfall of ${rand(20_000)}`);
+    expect(html).not.toContain("Seller&#x27;s equity");
   });
   it("a shortfall doesn't change the verdict", () => {
     const r = analyseBondTakeover(deal({ bondBalance: 850_000 }));
@@ -243,6 +287,12 @@ describe("verdict", () => {
     const r = analyseBondTakeover({ occupancyScore: 1 });
     expect(r.verdict).toBe("no");
     expect(r.headline).toMatch(/^No – occupancy 1/);
+  });
+  it("a never-buy property type is a hard No, named, even with inputs missing", () => {
+    expect(analyseBondTakeover(deal({ neverBuyCondition: "unfinished" })).headline).toBe("No – unfinished house – never buy");
+    const r = analyseBondTakeover({ neverBuyCondition: "vacantLand" });
+    expect(r.verdict).toBe("no");
+    expect(r.headline).toBe("No – vacant land – never buy");
   });
   it("is incomplete until the essentials are entered", () => {
     const r = analyseBondTakeover({});

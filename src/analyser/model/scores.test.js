@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SCALES, SCORE_KEYS, LEVELS, defaults, isNeverBuy, scoreOf } from "./scores.js";
+import {
+  SCALES, SCORE_KEYS, LEVELS, defaults, isNeverBuy, scoreOf, NEVER_BUY_CONDITIONS, neverBuyConditionOf,
+} from "./scores.js";
 import { defaultDeal, normaliseDeal } from "./index.js";
 import ScoresSection from "../input/ScoresSection.jsx";
 
@@ -9,7 +11,11 @@ describe("score defaults", () => {
   it("a new deal is not scored yet", () => {
     const d = defaultDeal();
     for (const key of SCORE_KEYS) expect(d[key]).toBeNull();
-    expect(Object.keys(defaults).sort()).toEqual([...SCORE_KEYS].sort());
+    expect(Object.keys(defaults).sort()).toEqual([...SCORE_KEYS, "neverBuyCondition"].sort());
+    expect(d.neverBuyCondition).toBe("");
+  });
+  it("a saved never-buy property type survives normalising", () => {
+    expect(normaliseDeal({ neverBuyCondition: "vacantLand" }).neverBuyCondition).toBe("vacantLand");
   });
   it("saved scores survive normalising", () => {
     const d = normaliseDeal({ areaScore: 4, conditionScore: 2, occupancyScore: 5 });
@@ -52,6 +58,19 @@ describe("isNeverBuy", () => {
     expect(isNeverBuy(deal({ conditionScore: 1 }))).toBe(false);
     expect(isNeverBuy(deal({ areaScore: 2, occupancyScore: 2 }))).toBe(false);
   });
+  it("is true for a dilapidated house, unfinished house or vacant land, whatever the scores", () => {
+    expect(Object.keys(NEVER_BUY_CONDITIONS)).toEqual(["dilapidated", "unfinished", "vacantLand"]);
+    for (const neverBuyCondition of Object.keys(NEVER_BUY_CONDITIONS)) {
+      expect(isNeverBuy(deal({ areaScore: 5, conditionScore: 5, occupancyScore: 5, neverBuyCondition }))).toBe(true);
+      expect(isNeverBuy({ neverBuyCondition })).toBe(true);
+    }
+  });
+  it("ignores a blank or unknown never-buy property value", () => {
+    for (const v of ["", null, undefined, "other", "toString"]) {
+      expect(isNeverBuy(deal({ neverBuyCondition: v }))).toBe(false);
+      expect(neverBuyConditionOf({ neverBuyCondition: v })).toBeNull();
+    }
+  });
   it("is false when unscored or the deal is missing", () => {
     expect(isNeverBuy(defaultDeal())).toBe(false);
     expect(isNeverBuy(undefined)).toBe(false);
@@ -79,5 +98,17 @@ describe("ScoresSection", () => {
     const html = render({ ...defaultDeal(), areaScore: 1 });
     expect(html).toContain("nsa-score-banner");
     expect(html).toContain("nsa-score never");
+  });
+  it("has a never-buy property choice, blank by default", () => {
+    const html = render(defaultDeal());
+    expect(html).toContain("Never-buy property: dilapidated, unfinished house or vacant land");
+    expect(html).toContain('<option value="" selected="">No – none of these</option>');
+    expect(html).toContain('value="vacantLand"');
+  });
+  it("names the never-buy property in the banner", () => {
+    const html = render({ ...defaultDeal(), neverBuyCondition: "unfinished" });
+    expect(html).toContain("nsa-score-banner");
+    expect(html).toContain("unfinished house – never buy");
+    expect(html).toContain("nsa-neverbuy never");
   });
 });

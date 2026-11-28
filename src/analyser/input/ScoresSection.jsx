@@ -1,7 +1,10 @@
 // Area, Condition and Occupancy pickers (SPEC §2, DECISIONS "Scores").
 // All scale text comes from SCALES in model/scores.js.
-import { Section } from "../fields.jsx";
-import { SCALES, SCORE_KEYS, LEVELS, scoreOf, isNeverBuy } from "../model/scores.js";
+import { Section, SelectField } from "../fields.jsx";
+import {
+  SCALES, SCORE_KEYS, LEVELS, scoreOf, isNeverBuy, NEVER_BUY_CONDITIONS, neverBuyConditionOf,
+} from "../model/scores.js";
+import { neverBuyReason } from "../products/hardNo.js";
 import "./ScoresSection.css";
 
 const ASCENDING = [...LEVELS].reverse();
@@ -45,15 +48,37 @@ export function ScorePicker({ scoreKey, value, onChange }) {
   );
 }
 
+const CONDITION_OPTIONS = [
+  { value: "", label: "No – none of these" },
+  ...Object.entries(NEVER_BUY_CONDITIONS).map(([value, label]) => ({ value, label })),
+];
+
+// Dilapidated house, unfinished house or vacant land: a hard No on every
+// product, like area 1 and occupancy 1 (Kobus, 2026-11-28).
+export function NeverBuyConditionField({ value, onChange }) {
+  const v = value ?? "";
+  const on = v !== "";
+  return (
+    <div className={`nsa-score nsa-neverbuy${on ? " never" : ""}`}>
+      <SelectField label="Never-buy property: dilapidated, unfinished house or vacant land"
+        value={v} onChange={onChange} options={CONDITION_OPTIONS}
+        hint="Any of these is a hard No on every product." />
+    </div>
+  );
+}
+
 export default function ScoresSection({ deal, set }) {
+  const reason = neverBuyReason(deal);
   return (
     <Section title="Scores">
       {SCORE_KEYS.map((key) => (
         <ScorePicker key={key} scoreKey={key} value={scoreOf(deal, key)} onChange={(v) => set({ [key]: v })} />
       ))}
+      <NeverBuyConditionField value={neverBuyConditionOf(deal) ?? ""}
+        onChange={(v) => set({ neverBuyCondition: v })} />
       {isNeverBuy(deal) && (
         <p className="nsa-score-banner" role="alert">
-          Never buy: area 1 or occupancy 1 is a hard No on every product.
+          Never buy: {reason}. A hard No on every product.
         </p>
       )}
     </Section>

@@ -11,9 +11,11 @@ export default function SellerNetBlock({ deal, price, title = "What the seller n
   const rows = [
     ["Price", s.price, true, "neverAboveAsk"],
     ["Bond balance", -s.bondBalance, s.bondBalance > 0, null],
+    ["Bond arrears", -s.bondArrears, s.bondArrears > 0, "sellerNet.bondArrears"],
     ["Bond cancellation", -s.cancellation, s.cancellation > 0, "sellerNet.bondCancellation"],
     ["Agent commission", -s.commission, s.commission > 0, "sellerNet.commission"],
-    ["Arrears", -s.arrears, s.arrears > 0, "sellerNet.arrears"],
+    ["Rates arrears", -s.ratesArrears, s.ratesArrears > 0, "sellerNet.ratesArrears"],
+    ["Levies arrears", -s.leviesArrears, s.leviesArrears > 0, "sellerNet.leviesArrears"],
   ].filter((r) => r[2]);
   return (
     <section className={"nsa-sn" + (short ? " nsa-sn-bad" : "")} aria-label={title}>

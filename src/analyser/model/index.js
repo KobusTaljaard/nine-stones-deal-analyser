@@ -16,8 +16,9 @@ export function defaultDeal() {
 }
 
 // Fill in any fields a saved deal is missing (e.g. added after it was saved).
+// money.migrate first maps an old single `arrears` onto ratesArrears.
 export function normaliseDeal(raw) {
-  return { ...defaultDeal(), ...(raw || {}), v: MODEL_VERSION };
+  return { ...defaultDeal(), ...money.migrate(raw || {}), v: MODEL_VERSION };
 }
 
 export function isNewModel(inputs) {

@@ -6,3 +6,4 @@
 .nsa-mode button.on { background: var(--a-accent); color: #fff; }
 .nsa-deposit-other { font-size: 13px; color: var(--a-ink-soft); }
 .nsa-deposit-other strong { color: var(--a-ink); }
+.nsa-arrears-note { grid-column: 1 / -1; margin: 0; }

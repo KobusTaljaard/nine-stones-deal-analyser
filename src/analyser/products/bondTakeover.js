@@ -4,6 +4,7 @@ import { repairsTotal } from "../model/repairs.js";
 import { agreedPrice } from "../model/products.js";
 import { roundDown5k } from "../costs/rounding.js";
 import { neverBuyRule } from "./hardNo.js";
+import { arrearsOf, depositRand } from "../model/money.js";
 
 // Bond takeover maths (SPEC §5, §7; DECISIONS round 1 "Bond takeover", round 2
 // bond takeover bullets and "Transfer costs on bond takeover and partnership",
@@ -87,24 +88,42 @@ export function instalmentCheck(deal) {
   return { instalment, midpoint, over, pct: (over / midpoint) * 100, tone };
 }
 
-// Seller's equity, paid at signing, plus the recordal fee (DECISIONS rounds
-// 3–4). A price below bond + arrears leaves no equity and a shortfall. The
-// recordal fee never changes the maximum or the Yes/No.
+// Cash you need = the agreed deposit + the recordal fee (Kobus, 2026-11-28,
+// replacing "seller's equity at signing"). A bond can't really be taken over:
+// Kobus buys on an instalment sale and keeps paying the bond. The deposit is
+// an agreed amount, aimed at R0, that may go to arrears (or enough of them to
+// get out of the red), moving costs or other debt; it's the Input tab deposit.
+// The balance, price − deposit, is paid by instalments.
+//
+// Separately, the price is checked against what is owed on the property: bond
+// balance + bond arrears + rates arrears + levies arrears, each kept on its own
+// line. A price below that is the seller's shortfall: a yellow warning, not a
+// No. None of this changes the maximum offer or the Yes/No.
+//
+// `sellerEquity` (price − everything owed, at least 0) is still returned for
+// callers that read it; it is no longer cash paid at signing.
 export function cashYouNeed(deal, price) {
   const p = toNum(price);
   const bondBalance = Math.max(0, toNum(deal?.bondBalance));
-  const arrears = Math.max(0, toNum(deal?.arrears));
-  const equity = p - bondBalance - arrears;
-  const sellerEquity = Math.max(0, equity);
+  const a = arrearsOf(deal);
+  const owed = bondBalance + a.total;
+  const equity = p - owed;
+  const deposit = Math.max(0, depositRand(deal || {}));
   return {
     price: p,
-    bondBalance,
-    arrears,
-    equity,
-    sellerEquity,
-    shortfall: Math.max(0, -equity),
+    deposit,
     recordalFee: RECORDAL_FEE,
-    total: sellerEquity + RECORDAL_FEE,
+    total: deposit + RECORDAL_FEE,
+    balance: p - deposit,
+    bondBalance,
+    bondArrears: a.bond,
+    ratesArrears: a.rates,
+    leviesArrears: a.levies,
+    arrears: a.total,
+    owed,
+    equity,
+    sellerEquity: Math.max(0, equity),
+    shortfall: Math.max(0, -equity),
   };
 }
 

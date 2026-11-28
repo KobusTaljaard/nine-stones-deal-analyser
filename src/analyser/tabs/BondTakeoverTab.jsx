@@ -24,6 +24,7 @@ export default function BondTakeoverTab({ deal }) {
       <PriceChecks r={r} />
       <MaximumOffer r={r} />
       <CashYouNeed r={r} />
+      <PriceVsOwed r={r} />
       {r.offer > 0
         ? <SellerNetBlock deal={d} price={r.offer} title="What the seller nets at your offer" />
         : null}
@@ -159,38 +160,72 @@ function MaximumOffer({ r }) {
   );
 }
 
+// Cash you need = agreed deposit + recordal fee (Kobus, 2026-11-28). The
+// balance is paid by instalments.
 function CashYouNeed({ r }) {
   const c = r.cash;
   return (
-    <section className={"nsa-section" + (c && c.shortfall > 0 ? " nsb-short-box" : "")}>
+    <section className="nsa-section">
       <h3 className="nsa-section-title">Cash you need<Explainer id="bondTakeover.cashYouNeed" /></h3>
       {c ? (
         <>
           <p className="nso-at">At your offer of {rand(c.price)}</p>
           <table className="nso-costs">
             <tbody>
-              <tr><th scope="row">Price</th><td>{rand(c.price)}</td></tr>
-              <tr><th scope="row">Bond balance<small>You take this over</small></th><td>{rand(-c.bondBalance)}</td></tr>
-              {c.arrears > 0 && <tr><th scope="row">Arrears</th><td>{rand(-c.arrears)}</td></tr>}
               <tr>
-                <th scope="row">Seller's equity<Explainer id="bondTakeover.sellerEquity" /><small>Paid to the seller at signing</small></th>
-                <td className={c.shortfall > 0 ? "nsb-warn-text" : ""}>{rand(c.sellerEquity)}</td>
+                <th scope="row">Deposit<Explainer id="bondTakeover.deposit" /><small>Agreed with the seller (Input tab). Aim for R0; covers arrears, moving costs or other debt as agreed</small></th>
+                <td>{rand(c.deposit)}</td>
               </tr>
               <tr><th scope="row">Recordal fee<Explainer id="recordalFee" /><small>Negotiated, payable within 6 months of occupation</small></th><td>{rand(c.recordalFee)}</td></tr>
               <tr className="total"><th scope="row">Cash you need</th><td>{rand(c.total)}</td></tr>
+              <tr>
+                <th scope="row">Balance paid by instalments<Explainer id="bondTakeover.balance" /><small>Price − deposit</small></th>
+                <td>{rand(c.balance)}</td>
+              </tr>
             </tbody>
           </table>
-          {c.shortfall > 0 && (
-            <p className="nsb-short" role="note">
-              Shortfall of {rand(c.shortfall)}: your price is below the bond balance plus arrears, so the seller
-              has no equity. The seller must bring in {rand(c.shortfall)} (or the arrears must be cleared) before
-              the bond can be taken over.
-            </p>
-          )}
-          <small className="nsb-note">No transfer costs on a bond takeover. The recordal fee doesn't change the maximum offer or the Yes/No.</small>
+          <small className="nsb-note">No transfer costs on a bond takeover. The deposit and the recordal fee don't change the maximum offer or the Yes/No.</small>
         </>
       ) : (
         <p className="nso-empty">Shown once there is an offer price.</p>
+      )}
+    </section>
+  );
+}
+
+// Price against everything owed on the property, each arrears type on its
+// own line. A shortfall is the seller's issue: a yellow warning, not a No.
+function PriceVsOwed({ r }) {
+  const c = r.cash;
+  if (!c) return null;
+  const short = c.shortfall > 0;
+  const lines = [
+    ["Bond balance", c.bondBalance, true],
+    ["Bond arrears", c.bondArrears, c.bondArrears > 0],
+    ["Rates arrears", c.ratesArrears, c.ratesArrears > 0],
+    ["Levies arrears", c.leviesArrears, c.leviesArrears > 0],
+  ].filter((l) => l[2]);
+  return (
+    <section className={"nsa-section" + (short ? " nsb-short-box" : "")}>
+      <h3 className="nsa-section-title">Price vs bond and arrears<Explainer id="bondTakeover.priceVsOwed" /></h3>
+      <table className="nso-costs">
+        <tbody>
+          <tr><th scope="row">Your price</th><td>{rand(c.price)}</td></tr>
+          {lines.map(([label, value]) => (
+            <tr key={label}><th scope="row">{label}</th><td>{rand(-value)}</td></tr>
+          ))}
+          <tr className="total">
+            <th scope="row">Price less bond and arrears</th>
+            <td className={short ? "nsb-warn-text" : ""}>{rand(c.equity)}</td>
+          </tr>
+        </tbody>
+      </table>
+      {short && (
+        <p className="nsb-short" role="note">
+          Shortfall of {rand(c.shortfall)}: your price is below the bond balance plus arrears. This is the
+          seller's issue, not a No: the seller can pay it in, or part of the arrears can be cleared from the
+          agreed deposit. Don't raise your price to cover it.
+        </p>
       )}
     </section>
   );
