@@ -21,7 +21,7 @@ export const EXPLAINERS = {
       "The headline answers one question: can you buy this property at the seller's price and still make your fee when you sell it on?",
       "It is worked out in this order:",
       [
-        "Area 1 or occupancy 1 is a No straight away, whatever the numbers say.",
+        "Area 1, occupancy 1, or a dilapidated house, unfinished house or vacant land is a No straight away, whatever the numbers say.",
         "Until ARV, market (as-is) value and the asking price are entered, it says \"Can't assess yet\" and lists what's missing.",
         "Otherwise it is Yes when the seller's price (the agreed on-sale price if there is one, otherwise the asking price) is at or below your maximum offer, and No when it is above it.",
       ],
@@ -38,17 +38,17 @@ export const EXPLAINERS = {
       "A bond takeover works when the bond instalment you take over can be covered by rent, and you're buying well below market value.",
       "Any red line is a No:",
       [
-        "Area 1 or occupancy 1 (checked first, whatever the numbers say).",
+        "Area 1, occupancy 1, or a dilapidated house, unfinished house or vacant land (checked first, whatever the numbers say).",
         "The bond instalment is more than 20% above the rent midpoint.",
         "The seller's price is above 90% of market value.",
         "The seller's price is above your maximum offer (90% of market value less repairs, rounded down to R5 000). This line only shows when the 90% check passes, so the same problem isn't shown twice.",
         "Your price is above R2 million.",
       ],
       "Colours mean the same on every tab: green is fine, yellow is a warning (still a Yes), red is a No. The warnings here are an instalment up to 20% above the rent midpoint (labelled amber, in the same warning colour), and a price below R500 000 or from R1.5 million to R2 million.",
-      "A seller shortfall (your price below the bond plus arrears) is also a warning, not a No: the seller can choose to pay in the difference.",
+      "A seller shortfall (your price below the bond balance plus the bond, rates and levies arrears) is also a warning, not a No: it's the seller's issue, and the seller can choose to pay in the difference.",
       "Until market value, the asking price, the bond instalment and the rent range are entered, it says \"Can't assess yet\".",
       "On a Yes, the headroom is your maximum offer less the seller's price, in rand and as a % of the seller's price. You never offer more than the seller asks.",
-      "The R15 000 recordal fee and the seller's equity you pay at signing are shown under \"Cash you need\". They don't change the Yes or No.",
+      "The agreed deposit (aim for R0) and the R15 000 recordal fee are shown under \"Cash you need\". They don't change the Yes or No.",
     ],
   },
 
@@ -58,7 +58,7 @@ export const EXPLAINERS = {
       "A property partnership is a seller-financed instalment sale: you pay the seller a deposit and a monthly instalment at 7% over 30 years. It has to pay its way every month for a long time.",
       "Any broken rule is a No:",
       [
-        "Area 1 or occupancy 1 (checked first, whatever the numbers say).",
+        "Area 1, occupancy 1, or a dilapidated house, unfinished house or vacant land (checked first, whatever the numbers say).",
         "The seller's price is above your maximum price (set by the deposit, less repairs, rounded down to R5 000).",
         "The net cash flow is less than R500 a month per door, after the instalment and every running cost.",
       ],
@@ -72,16 +72,17 @@ export const EXPLAINERS = {
   // ─── Rules shared by every product ─────────────────────────────────────────
 
   "hardNo.neverBuy": {
-    title: "Area 1 or occupancy 1: never buy",
+    title: "Never buy: area 1, occupancy 1, or a never-buy property",
     body: [
-      "Two scores rule a deal out on every product, whatever the figures say:",
+      "These rule a deal out on every product, whatever the figures say:",
       [
         "Area 1 – a rural township. There is no buyer or tenant pool deep enough to get out again.",
         "Occupancy 1 – an eviction is needed. Evictions in South Africa are slow, costly and uncertain (the PIE Act process runs through the courts), and you can't plan an exit around them.",
+        "A dilapidated house, an unfinished house or vacant land – marked under \"Never-buy property\" in the Scores section of the Input tab. The headline names which one.",
       ],
       "This is checked before anything else, even before all the figures are entered, so the headline says No straight away.",
-      "Every other score (area 2–5, condition, occupancy 2–5) never disqualifies a deal: it only shows how low you need to go.",
-      "What to do: if the score was set wrongly, correct it on the Input tab. If it's right, walk away from this one.",
+      "Every other score (area 2–5, condition 1–5, occupancy 2–5) never disqualifies a deal: it only shows how low you need to go.",
+      "What to do: if a score or the never-buy property was set wrongly, correct it on the Input tab. If it's right, walk away from this one.",
     ],
   },
 
@@ -200,7 +201,7 @@ export const EXPLAINERS = {
         "2 – major work: several rooms plus roof, plumbing or electrics",
         "1 – complete makeover",
       ],
-      "Never buy dilapidated or unfinished houses, or vacant land.",
+      "Never buy dilapidated or unfinished houses, or vacant land. These aren't a condition score: mark them under \"Never-buy property\" on the Input tab, and every product gives a hard No.",
       "The gauge doesn't disqualify a deal; it shows how low to go. The money side of condition is the repair tick-list, which comes off your maximum.",
     ],
   },
@@ -448,8 +449,9 @@ export const EXPLAINERS = {
     title: "What the seller nets",
     body: [
       "What the seller walks away with at your offer. These are all the seller's costs: none of them reduce your price.",
-      "Seller nets = price − bond balance − bond cancellation − agent commission − arrears",
-      "Example: price R850 000, bond R600 000, cancellation R4 059, no agent, arrears R10 000: the seller nets R235 941.",
+      "Seller nets = price − bond balance − bond arrears − bond cancellation − agent commission − rates arrears − levies arrears",
+      "Each type of arrears is shown on its own line: they are never lumped together, because some can be caught up over time and others may need settling now.",
+      "Example: price R850 000, bond R600 000, bond arrears R6 000, cancellation R4 059, no agent, rates arrears R10 000: the seller nets R229 941.",
       "If the result is below zero there's a shortfall: the seller has to bring in that amount to cancel the bond and pay the costs. It's a warning, not a No: the seller can choose to pay in.",
       "Use it in the conversation: it shows the seller exactly what they'll receive, and if there's a shortfall, that you can't simply pay more than the deal allows to cover it.",
     ],
@@ -474,10 +476,27 @@ export const EXPLAINERS = {
     ],
   },
 
-  "sellerNet.arrears": {
-    title: "Arrears",
+  "sellerNet.ratesArrears": {
+    title: "Rates arrears",
     body: [
-      "Outstanding rates, levies and other arrears. Rates and levy clearance (the full outstanding amounts) are always the seller's cost, so they come out of what the seller nets, not out of your price.",
+      "Outstanding municipal rates, entered on the Input tab. Rates clearance (the full outstanding amount) is always the seller's cost, so it comes out of what the seller nets, not out of your price.",
+      "Kept separate from levies and bond arrears: one may be caught up over time while another needs settling now.",
+    ],
+  },
+
+  "sellerNet.leviesArrears": {
+    title: "Levies arrears",
+    body: [
+      "Outstanding levies (including special levies), entered on the Input tab. Levy clearance (the full outstanding amount) is always the seller's cost, so it comes out of what the seller nets, not out of your price.",
+      "Kept separate from rates and bond arrears: one may be caught up over time while another needs settling now.",
+    ],
+  },
+
+  "sellerNet.bondArrears": {
+    title: "Bond arrears",
+    body: [
+      "Missed bond instalments, on top of the bond balance, entered on the Input tab. To cancel the bond the bank must be paid the balance and the arrears, so the arrears also reduce what the seller nets.",
+      "Kept separate from rates and levies arrears: one may be caught up over time while another needs settling now.",
     ],
   },
 
@@ -548,19 +567,44 @@ export const EXPLAINERS = {
     title: "Cash you need (bond takeover)",
     body: [
       "The cash you put in at the start:",
-      "Cash you need = seller's equity + R15 000 recordal fee",
-      "Seller's equity = your price − bond balance − arrears, paid to the seller at signing.",
-      "Example: price R850 000, bond R780 000, arrears R10 000: equity R60 000 + recordal fee R15 000 = R75 000.",
+      "Cash you need = agreed deposit + R15 000 recordal fee",
+      "\"Bond takeover\" is a marketing term: you don't really take over the bond. You buy on an instalment sale and keep paying the seller's bond. So you don't pay the seller's equity at signing; you pay only the deposit you agree with the seller.",
+      "Example: an agreed deposit of R20 000 to bring the bond arrears out of the red, plus the recordal fee: R35 000. With no deposit it's the R15 000 recordal fee alone.",
       "This doesn't change the maximum offer or the Yes/No. It tells you how much cash the deal ties up.",
     ],
   },
 
-  "bondTakeover.sellerEquity": {
-    title: "Seller's equity",
+  "bondTakeover.deposit": {
+    title: "Deposit (bond takeover)",
     body: [
-      "What the seller has in the property above the bond and the arrears. You pay it to the seller at signing.",
-      "Seller's equity = your price − bond balance − arrears",
-      "If your price is below the bond balance plus arrears, there's no equity and a shortfall shows. It's a warning, not a No: the seller can choose to pay in the shortfall (or clear the arrears) before the bond is taken over. Don't raise your price to cover it.",
+      "An amount agreed with the seller, entered as the deposit on the Input tab (in rand, or as a % of market value). It may be zero.",
+      "Always aim for R0. Add to it only when the seller's situation calls for it. It typically goes toward any or all of:",
+      [
+        "arrears – all of them, or just enough to bring an account out of the red zone",
+        "the seller's moving costs",
+        "other debt of the seller's",
+      ],
+      "The deposit is part of the price: the rest is paid by instalments.",
+    ],
+  },
+
+  "bondTakeover.balance": {
+    title: "Balance paid by instalments",
+    body: [
+      "Balance = your price − deposit",
+      "The part of the price you don't pay up front. It's paid off by instalments: you keep paying the seller's bond instalment.",
+      "Example: price R850 000 and a R20 000 deposit: a balance of R830 000.",
+    ],
+  },
+
+  "bondTakeover.priceVsOwed": {
+    title: "Price vs bond and arrears",
+    body: [
+      "Your price against everything owed on the property, each on its own line:",
+      "Price less bond and arrears = your price − bond balance − bond arrears − rates arrears − levies arrears",
+      "The arrears are kept separate because some can be caught up over time while another may need settling now. Check each one with the seller.",
+      "Below zero is a shortfall. It's a yellow warning, not a No: it's the seller's issue, and the seller can choose to pay it in, or part of the arrears can be cleared from the agreed deposit. Don't raise your price to cover it.",
+      "Example: price R850 000, bond R800 000, bond arrears R30 000, rates arrears R25 000: a shortfall of R5 000.",
     ],
   },
 

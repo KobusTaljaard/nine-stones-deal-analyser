@@ -22,5 +22,8 @@
   color: #fff; background: var(--a-bad); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
 .nsa-score-note { margin: 0; }
 
+.nsa-neverbuy.never .nsa-input { border-color: var(--a-bad); color: var(--a-bad); background: var(--a-bad-bg); font-weight: 700; }
+.nsa-neverbuy.never .nsa-label { color: var(--a-bad); }
+
 .nsa-score-banner { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 8px;
   background: var(--a-bad-bg); color: var(--a-bad); font-weight: 700; border: 1px solid var(--a-bad); }

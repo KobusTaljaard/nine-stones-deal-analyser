@@ -29,7 +29,9 @@ const base = {
   bondInstalment: 8_500,
   rates: 800,
   levies: 0,
-  arrears: 0,
+  ratesArrears: 0,
+  leviesArrears: 0,
+  bondArrears: 0,
   repairs: {},
   depositMode: "pct",
   depositValue: 5,
@@ -42,6 +44,7 @@ const DEALS = {
     { ...base, askingPrice: 950_000 },                         // above the maximum
     { ...base, askingPrice: 750_000, areaScore: 1 },           // never buy
     { ...base, askingPrice: 750_000, occupancyScore: 1 },      // never buy
+    { ...base, askingPrice: 750_000, neverBuyCondition: "vacantLand" }, // never buy
     { ...base, arv: 0 },                                       // incomplete
   ],
   bondTakeover: [
@@ -53,6 +56,8 @@ const DEALS = {
     { ...base, marketValue: 2_500_000, askingPrice: 2_100_000 }, // above R2m
     { ...base, askingPrice: 400_000 },                         // below the band (warning)
     { ...base, askingPrice: 850_000, areaScore: 1 },           // never buy
+    { ...base, askingPrice: 850_000, neverBuyCondition: "dilapidated" }, // never buy
+    { ...base, askingPrice: 850_000, bondBalance: 830_000, bondArrears: 20_000, ratesArrears: 15_000, depositValue: 2 }, // shortfall (warning)
     { ...base, bondInstalment: 0 },                            // incomplete
   ],
   partnership: [
@@ -61,6 +66,7 @@ const DEALS = {
     { ...base, askingPrice: 900_000, rentLow: 4_000, rentHigh: 5_000 }, // cash flow short
     { ...base, askingPrice: 900_000, depositValue: 0 },        // zero deposit
     { ...base, askingPrice: 900_000, occupancyScore: 1 },      // never buy
+    { ...base, askingPrice: 900_000, neverBuyCondition: "unfinished" }, // never buy
     { ...base, rentLow: 0, rentHigh: 0 },                      // incomplete
   ],
 };

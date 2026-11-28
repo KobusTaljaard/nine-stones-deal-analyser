@@ -5,7 +5,28 @@ import { isNeverBuy } from "../model/scores.js";
 describe("neverBuyRule (area 1 / occupancy 1 hard No)", () => {
   it("passes when neither area nor occupancy is 1", () => {
     const r = neverBuyRule({ areaScore: 2, conditionScore: 1, occupancyScore: 2 });
-    expect(r).toEqual({ id: "neverBuy", label: "Area and occupancy", ok: true, reason: "Neither area nor occupancy is 1", value: null });
+    expect(r).toEqual({ id: "neverBuy", label: "Never-buy checks", ok: true,
+      reason: "Area and occupancy aren't 1, and it isn't a dilapidated or unfinished house or vacant land", value: null });
+  });
+  it("fails on each never-buy property type, naming it", () => {
+    expect(neverBuyRule({ neverBuyCondition: "dilapidated" })).toMatchObject({ ok: false, reason: "dilapidated house – never buy" });
+    expect(neverBuyRule({ neverBuyCondition: "unfinished" })).toMatchObject({ ok: false, reason: "unfinished house – never buy" });
+    expect(neverBuyRule({ neverBuyCondition: "vacantLand" })).toMatchObject({ ok: false, reason: "vacant land – never buy" });
+  });
+  it("passes on a blank or unknown never-buy property value", () => {
+    expect(neverBuyRule({ neverBuyCondition: "" }).ok).toBe(true);
+    expect(neverBuyRule({ neverBuyCondition: "toString" }).ok).toBe(true);
+    expect(neverBuyRule({ neverBuyCondition: null }).ok).toBe(true);
+  });
+  it("names the scores and the property type together", () => {
+    expect(neverBuyReason({ areaScore: 1, neverBuyCondition: "vacantLand" }))
+      .toBe("area 1: rural township – never buy; vacant land – never buy");
+  });
+  it("agrees with isNeverBuy on the property type", () => {
+    for (const neverBuyCondition of ["", "dilapidated", "unfinished", "vacantLand", "other"]) {
+      const d = { areaScore: 3, occupancyScore: 3, neverBuyCondition };
+      expect(neverBuyRule(d).ok).toBe(!isNeverBuy(d));
+    }
   });
   it("passes on unscored deals (null is unknown, not 1)", () => {
     expect(neverBuyRule({}).ok).toBe(true);

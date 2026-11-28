@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { defaults, depositPct, depositRand, commissionRand } from "./money.js";
+import { defaults, depositPct, depositRand, commissionRand, ARREARS_KEYS, migrate, arrearsOf } from "./money.js";
 import { defaultDeal, normaliseDeal } from "./index.js";
 
 describe("money defaults", () => {
@@ -13,13 +13,54 @@ describe("money defaults", () => {
   });
   it("every money field survives a save/reload round trip", () => {
     const saved = { ...defaultDeal(), bondBalance: 600000, bondInstalment: 7000, rates: 900, levies: 1200,
-      arrears: 15000, insurance: 650, agentInvolved: true, commissionPct: 6, askingPrice: 1100000,
-      depositMode: "pct", depositValue: 10 };
+      ratesArrears: 15000, leviesArrears: 4000, bondArrears: 22000, insurance: 650, agentInvolved: true,
+      commissionPct: 6, askingPrice: 1100000, depositMode: "pct", depositValue: 10 };
     const reloaded = normaliseDeal(JSON.parse(JSON.stringify(saved)));
     for (const k of Object.keys(defaults)) expect(reloaded[k]).toEqual(saved[k]);
   });
   it("does not carry an agreed price (that belongs to products)", () => {
     expect("agreedPrice" in defaults).toBe(false);
+  });
+  it("has three separate arrears fields and no single arrears", () => {
+    expect(ARREARS_KEYS).toEqual(["ratesArrears", "leviesArrears", "bondArrears"]);
+    for (const k of ARREARS_KEYS) expect(defaults[k]).toBe(0);
+    expect("arrears" in defaults).toBe(false);
+  });
+});
+
+describe("old single arrears", () => {
+  it("is read as rates arrears when none of the new fields is saved", () => {
+    const d = normaliseDeal({ bondBalance: 500000, arrears: 20000 });
+    expect(d.ratesArrears).toBe(20000);
+    expect(d.leviesArrears).toBe(0);
+    expect(d.bondArrears).toBe(0);
+    expect("arrears" in d).toBe(false);
+  });
+  it("is ignored (and dropped) when any new field is saved", () => {
+    const d = normaliseDeal({ arrears: 20000, leviesArrears: 3000 });
+    expect(d.ratesArrears).toBe(0);
+    expect(d.leviesArrears).toBe(3000);
+    expect("arrears" in d).toBe(false);
+  });
+  it("migrate leaves deals without the old field untouched", () => {
+    const raw = { ratesArrears: 1 };
+    expect(migrate(raw)).toBe(raw);
+    expect(migrate(null)).toBe(null);
+  });
+});
+
+describe("arrearsOf", () => {
+  it("returns each type, rates + levies, and the total", () => {
+    expect(arrearsOf({ ratesArrears: 1000, leviesArrears: 2000, bondArrears: 4000 }))
+      .toEqual({ rates: 1000, levies: 2000, bond: 4000, ratesAndLevies: 3000, total: 7000 });
+  });
+  it("blank, negative or junk is 0", () => {
+    expect(arrearsOf({ ratesArrears: "", leviesArrears: -5, bondArrears: "x" }).total).toBe(0);
+    expect(arrearsOf(null).total).toBe(0);
+  });
+  it("falls back to an old arrears value only when the new fields hold nothing", () => {
+    expect(arrearsOf({ ratesArrears: 0, leviesArrears: 0, bondArrears: 0, arrears: 9000 }).rates).toBe(9000);
+    expect(arrearsOf({ bondArrears: 100, arrears: 9000 })).toMatchObject({ rates: 0, bond: 100 });
   });
 });
 

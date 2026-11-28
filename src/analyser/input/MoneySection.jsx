@@ -63,7 +63,17 @@ export default function MoneySection({ deal, set }) {
           hint="Default R500 a month." />
         <MoneyField label="Other loans (monthly)" value={deal.otherLoans} onChange={(v) => set({ otherLoans: v })}
           hint="Any other loans on the property. Used in the partnership cash flow." />
-        <MoneyField label="Arrears (rates and levies)" value={deal.arrears} onChange={(v) => set({ arrears: v })} />
+      </Section>
+      <Section title="Arrears">
+        <p className="nsa-hint nsa-arrears-note">
+          Kept separate: some arrears can be caught up over time, others may need settling now. Enter the full outstanding amount of each.
+        </p>
+        <MoneyField label="Rates arrears" value={deal.ratesArrears} onChange={(v) => set({ ratesArrears: v })}
+          hint="The seller's cost: comes out of what the seller nets." />
+        <MoneyField label="Levies arrears" value={deal.leviesArrears} onChange={(v) => set({ leviesArrears: v })}
+          hint="The seller's cost: comes out of what the seller nets." />
+        <MoneyField label="Bond arrears" value={deal.bondArrears} onChange={(v) => set({ bondArrears: v })}
+          hint="Missed bond instalments, on top of the bond balance." />
       </Section>
       <Section title="Seller">
         <MoneyField label="Seller's asking price" value={deal.askingPrice} onChange={(v) => set({ askingPrice: v })} />
