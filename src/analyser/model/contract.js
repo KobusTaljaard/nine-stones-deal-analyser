@@ -9,7 +9,8 @@ import { todayPlus, fridayOnOrAfter } from "../contract/format.js";
 //   ls_* = property legal description, buyer_* = buyer (Nine Stones), attorney_*, dates and terms.
 // New keys with no docFields equivalent: leadSellerName, owners, ls_township,
 // ls_title_deed_no, ls_extent_m2, seller_address / seller_email / seller_cell (the lead
-// seller's contact details), bond_interest_rate, bond_term_months (bond takeover Addendum B).
+// seller's contact details), bank_interest_rate, bank_remaining_months, bond_interest_rate,
+// bond_term_months (bond takeover Addendum B), agreed_settlement_date (any Addendum B).
 //   owners[i].name / .idNumber / .maritalStatus → seller_name_{i+1} / seller_id_{i+1} / seller_marital_{i+1}
 // How each key lands on the templates: contract/documents.js.
 
@@ -29,10 +30,6 @@ export const NINE_STONES = {
   buyer_marital_1: "N/A",
   buyer_tax: "9341489178",
   buyer_signatory: "JJ Taljaard, duly authorised",
-  attorney_firm: "STBB — Lauren Sullivan",
-  attorney_phone: "021 521 4000",
-  attorney_email: "laurensu@stbb.co.za",
-  attorney_address: "24 Blaauwberg Road, Blouberg",
   bond_days: "14 business days",
   inspection_days: "14 business days",
 };
@@ -75,7 +72,9 @@ export const defaults = {
   seller_email: "",
   seller_cell: "",
   ...seeded(BUYER_KEYS),               // Kobus / Nine Stones by default, editable.
-  ...seeded(ATTORNEY_KEYS),            // STBB by default, editable.
+  // Attorney: blank = the regional default for the deal's address (contract/attorney.js):
+  // MMD in the Cape Town metro, McGarr & Co. in KZN, none elsewhere.
+  ...Object.fromEntries(ATTORNEY_KEYS.map((k) => [k, ""])),
   // Dates and terms. Dates are ISO yyyy-mm-dd, as in the old generator.
   get transfer_date() { return fridayOnOrAfter(42); }, // 6 weeks from capture, then the next Friday.
   occupation_date: "On Transfer",
@@ -88,11 +87,15 @@ export const defaults = {
   sign_place: "",                      // Buyer's place and date on the signature pages.
   sign_date: "",
   dos_date: "",                        // "Deed of Sale signed on" (addenda); blank = sign_date.
-  first_instal: "",                    // First instalment due (addenda).
-  balloon_amt: "",                     // Balloon / final amount (addenda), blank = none.
-  balloon_date: "",
-  bond_interest_rate: "",              // Bond takeover: the existing bond's rate, % a year (bond statement).
-  bond_term_months: "",                // Bond takeover: months left on the bond (bond statement).
+  first_instal: "",                    // First instalment due (addenda); blank = a month after transfer.
+  // Agreed early settlement (any Addendum B). Blank = runs the full term. When set, the
+  // addenda's balloon date is this date and the balloon amount the balance owed on it
+  // (contract/settlement.js). Not a special condition.
+  agreed_settlement_date: "",
+  bank_interest_rate: "",              // Bond takeover: the bond's rate, % a year (bond statement).
+  bank_remaining_months: "",           // Bond takeover: months left on the bond (bond statement).
+  bond_interest_rate: "",              // Bond takeover Addendum B rate; blank = the bank's rate.
+  bond_term_months: "",                // Bond takeover Addendum B term; blank = bank's months left + 3.
 };
 
 export function isSectional(deal) {

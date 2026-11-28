@@ -4,6 +4,10 @@
 .nsc-wide .nsc-note { margin: 0; }
 .nsc-flag { margin: 0; padding: 10px 12px; border: 1px solid var(--a-bad); border-radius: 8px;
   background: var(--a-bad-bg); color: var(--a-bad); font-weight: 600; }
+.nsc-warn { margin: 0; padding: 10px 12px; border: 1px solid var(--a-warn); border-radius: 8px;
+  background: var(--a-warn-bg); color: var(--a-warn); font-weight: 600; }
+.nsc-subhead { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+.nsc-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
 .nsc-ok { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--a-good-bg); color: var(--a-good); font-weight: 600; }
 
 .nsc-prices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }

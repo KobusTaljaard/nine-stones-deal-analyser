@@ -10,9 +10,12 @@
 import { toNum } from "../num.js";
 import { depositRand } from "../model/money.js";
 import { isSectional, ownersOf } from "../model/contract.js";
-import { cashYouNeed } from "../products/bondTakeover.js";
 import { monthlyInstalment, INTEREST_RATE, TERM_YEARS } from "../products/partnership.js";
 import { contractPrice, sellerMatchesOwners } from "./checks.js";
+import { effectiveAttorney } from "./attorney.js";
+import {
+  amortisedInstalment, bondTakeoverRateTerm, bondTakeoverWarnings, agreedSettlement, settlementWarnings,
+} from "./settlement.js";
 import { pdfRand, randWords, pctWords, monthsWords, sanitiseFilename } from "./format.js";
 
 export const DOCUMENTS = {
@@ -112,12 +115,14 @@ export function propertyDescription(deal) {
 //   price       contractPrice(): agreed price, else that product's maximum offer.
 //   deposit     paid before / at signing and so not financed:
 //                 on-sale: none (cash sale);
-//                 bond takeover: the seller's equity, price − bond balance − arrears (at least 0);
-//                 partnership: the deposit from the Input tab (rand, or % of market value).
-//   balance     price − deposit: the "balance financed" on the addenda.
+//                 bond takeover and partnership: the deposit from the Input tab (rand, or %
+//                 of market value). For a bond takeover it is an agreed amount, often zero,
+//                 that goes toward arrears, moving costs or other debt – not the seller's equity.
+//   balance     price − deposit (at least 0): the "balance financed" on the addenda.
 //   interestPct / months / instalment (addenda only):
-//                 bond takeover: the existing bond's rate and months left, typed on the
-//                   Contracts tab from the bond statement; instalment = bond instalment (Input tab);
+//                 bond takeover: the contract rate and term (bondTakeoverRateTerm: default
+//                   the bank's rate and the bank's months left + 3); instalment = standard
+//                   amortisation of the balance at that rate over that term;
 //                 partnership: 7% over 30 years (360 months); instalment = the amortised
 //                   instalment on the balance, as on the Partnership tab.
 export function productTerms(deal, productKey) {
@@ -126,16 +131,14 @@ export function productTerms(deal, productKey) {
   const price = cp.price === null ? null : cp.price;
   const none = { price, deposit: null, balance: null, interestPct: null, months: null, instalment: null, contract: cp };
   if (productKey === "onSale" || price === null) return none;
-  if (productKey === "bondTakeover") {
-    const deposit = cashYouNeed(d, price).sellerEquity;
-    const rate = blank(d.bond_interest_rate) ? null : toNum(d.bond_interest_rate);
-    const months = blank(d.bond_term_months) ? null : toNum(d.bond_term_months);
-    const inst = toNum(d.bondInstalment);
-    return { ...none, deposit, balance: price - deposit, interestPct: rate, months, instalment: inst > 0 ? inst : null };
-  }
-  // partnership
   const deposit = depositRand(d);
   const balance = Math.max(0, price - deposit);
+  if (productKey === "bondTakeover") {
+    const { rate, months } = bondTakeoverRateTerm(d);
+    const instalment = rate === null || months === null ? null : amortisedInstalment(balance, rate, months);
+    return { ...none, deposit, balance, interestPct: rate, months, instalment };
+  }
+  // partnership
   return {
     ...none,
     deposit,
@@ -168,6 +171,7 @@ export function deedFields(deal, productKey) {
   const { sellers } = contractSellers(d);
   const t = productTerms(d, productKey);
   const s = (i, k) => sellers[i]?.[k] || "";
+  const attorney = effectiveAttorney(d);
   return {
     ...signatureFields(d, sellers),
     seller_name_1: s(0, "name"), seller_id_1: s(0, "idNumber"), seller_marital_1: s(0, "maritalStatus"),
@@ -184,8 +188,8 @@ export function deedFields(deal, productKey) {
     price_words: t.price === null ? "" : randWords(t.price),
     deposit_amount: t.deposit ? pdfRand(t.deposit) : "",
     deposit_words: t.deposit ? randWords(t.deposit) : "",
-    attorney_firm: trim(d.attorney_firm), attorney_address: trim(d.attorney_address),
-    attorney_phone: trim(d.attorney_phone), attorney_email: trim(d.attorney_email),
+    attorney_firm: attorney.attorney_firm, attorney_address: attorney.attorney_address,
+    attorney_phone: attorney.attorney_phone, attorney_email: attorney.attorney_email,
     bond_amount: toNum(d.bond_amount) ? pdfRand(d.bond_amount) : "",
     bond_days: trim(d.bond_days),
     transfer_date: trim(d.transfer_date), occupation_date: trim(d.occupation_date),
@@ -197,11 +201,13 @@ export function deedFields(deal, productKey) {
 }
 
 // addA.pdf / addB.pdf field → value (same layout).
+// Balloon fields = the agreed early settlement (settlement.js): blank when none is
+// agreed (the sale runs its full term); else the date and the balance owed on it.
 export function addendumFields(deal, productKey) {
   const d = deal || {};
   const { sellers } = contractSellers(d);
   const t = productTerms(d, productKey);
-  const balloon = toNum(d.balloon_amt);
+  const settle = agreedSettlement(d, t);
   return {
     seller_name: sellers.map((x) => x.name).filter(Boolean).join(" and "),
     buyer_name: trim(d.buyer_name_1),
@@ -213,8 +219,8 @@ export function addendumFields(deal, productKey) {
     loan_period: t.months === null ? "" : monthsWords(t.months),
     instalment: t.instalment === null ? "" : pdfRand(t.instalment),
     first_instal: trim(d.first_instal),
-    balloon_amt: balloon ? pdfRand(balloon) : "",
-    balloon_date: balloon ? trim(d.balloon_date) : "",
+    balloon_amt: settle.amount === null ? "" : pdfRand(settle.amount),
+    balloon_date: settle.date,
     ...signatureFields(d, sellers),
   };
 }
@@ -237,7 +243,8 @@ export function contractFilename(deal, productKey) {
   return sanitiseFilename(`OTP-${core}${core ? " - " : ""}${PRODUCT_NAMES[productKey] || productKey}`) + ".pdf";
 }
 
-// Red flags shown next to a product's download button. None of them blocks generation.
+// Flags shown next to a product's download button. None of them blocks generation.
+// level "bad" = red, "warn" = yellow (bond takeover rate / term / instalment, settlement).
 export function contractWarnings(deal, productKey) {
   const d = deal || {};
   const out = [];
@@ -262,5 +269,10 @@ export function contractWarnings(deal, productKey) {
       text: `The template only has room for ${SELLER_SLOTS} sellers – add the rest by hand: ${names}.`,
     });
   }
-  return out;
+  if (productKey === "bondTakeover" || productKey === "partnership") {
+    const t = productTerms(d, productKey);
+    if (productKey === "bondTakeover") out.push(...bondTakeoverWarnings(d, t.instalment));
+    out.push(...settlementWarnings(d, productKey, t));
+  }
+  return out.map((w) => ({ level: "bad", ...w }));
 }

@@ -6,6 +6,8 @@ import * as PDFLib from "pdf-lib";
 import { buildContractPdf } from "./pdf.js";
 import { documentsFor, DOCUMENTS, deedFields, addendumFields } from "./documents.js";
 import { sampleDeal } from "./sampleDeal.fixture.js";
+import { amortisedInstalment, balanceAfter } from "./settlement.js";
+import { pdfRand } from "./format.js";
 
 const TEMPLATES = fileURLToPath(new URL("../../../public/templates/", import.meta.url));
 const loadTemplate = async (file) => new Uint8Array(readFileSync(TEMPLATES + file));
@@ -101,12 +103,22 @@ describe("merged contract details", () => {
     expect(form.getTextField("addA-instalment").getText()).toBe(form.getTextField("addB-instalment").getText());
     expect(form.getTextField("addA-loan_period").getText()).toBe("360 months (30 years)");
   });
-  it("bond takeover uses the bond's numbers on Addendum B", async () => {
+  it("bond takeover: price − deposit amortised at the contract rate and term on Addendum B", async () => {
     const merged = await PDFLib.PDFDocument.load(await buildContractPdf(PDFLib, loadTemplate, deal, "bondTakeover"));
     const form = merged.getForm();
-    expect(form.getTextField("addB-instalment").getText()).toBe("R 6 500");
-    expect(form.getTextField("addB-loan_amount").getText()).toBe("R 520 000");
+    expect(form.getTextField("addB-instalment").getText()).toBe(pdfRand(amortisedInstalment(700_000, 11.75, 240)));
+    expect(form.getTextField("addB-loan_amount").getText()).toBe("R 700 000");
     expect(form.getTextField("addB-interest_rate").getText()).toBe("11.75% per year");
+    expect(form.getTextField("deed-deposit_amount").getText()).toBe("R 50 000");
+    expect(form.getTextField("addB-balloon_amt").getText() ?? "").toBe("");
+  });
+  it("an agreed settlement date fills the balloon fields", async () => {
+    const d = sampleDeal({ transfer_date: "2027-01-29", agreed_settlement_date: "2042-02-01" });
+    const merged = await PDFLib.PDFDocument.load(await buildContractPdf(PDFLib, loadTemplate, d, "partnership"));
+    const form = merged.getForm();
+    expect(form.getTextField("addB-balloon_date").getText()).toBe("2042-02-01");
+    expect(form.getTextField("addB-balloon_amt").getText()).toBe(pdfRand(balanceAfter(750_000, 7, 360, 180)));
+    expect(form.getTextField("addA-balloon_amt").getText()).toBe(form.getTextField("addB-balloon_amt").getText());
   });
   it("characters Helvetica can't draw don't break generation", async () => {
     const odd = sampleDeal({ special_conditions: "Line one\r\nPrice − R5 000 ✓", owners: [{ name: "Ŵ Smith", idNumber: "", maritalStatus: "" }] });

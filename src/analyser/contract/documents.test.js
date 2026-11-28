@@ -7,6 +7,7 @@ import {
 import { monthlyInstalment } from "../products/partnership.js";
 import { pdfRand, randWords, monthsWords, pctWords, fridayOnOrAfter } from "./format.js";
 import { sampleDeal, owner } from "./sampleDeal.fixture.js";
+import { amortisedInstalment, balanceAfter } from "./settlement.js";
 
 describe("documentsFor", () => {
   it("lists each product's documents in merge order", () => {
@@ -74,20 +75,36 @@ describe("product terms", () => {
     expect(t.deposit).toBeNull();
     expect(t.balance).toBeNull();
   });
-  it("bond takeover: deposit = seller's equity, balance = bond + arrears, bond instalment", () => {
+  it("bond takeover: deposit = the Input tab deposit, balance = price − deposit, amortised instalment", () => {
     const d = sampleDeal({ bond_interest_rate: "11.75", bond_term_months: "240" });
     const t = productTerms(d, "bondTakeover");
     expect(t.price).toBe(750_000);
-    expect(t.deposit).toBe(230_000);
-    expect(t.balance).toBe(520_000);
-    expect(t.instalment).toBe(6_500);
+    expect(t.deposit).toBe(50_000);
+    expect(t.balance).toBe(700_000);
+    expect(t.instalment).toBeCloseTo(amortisedInstalment(700_000, 11.75, 240), 6);
     expect(t.interestPct).toBe(11.75);
     expect(t.months).toBe(240);
   });
-  it("bond takeover: rate and term blank until typed", () => {
+  it("bond takeover: a zero deposit finances the whole price", () => {
+    const t = productTerms(sampleDeal({ depositValue: 0, bond_interest_rate: "11", bond_term_months: "120" }), "bondTakeover");
+    expect(t.deposit).toBe(0);
+    expect(t.balance).toBe(750_000);
+    expect(deedFields(sampleDeal({ depositValue: 0 }), "bondTakeover").deposit_amount).toBe("");
+  });
+  it("bond takeover: rate and term blank until the bank's or the contract's are typed", () => {
     const t = productTerms(sampleDeal(), "bondTakeover");
     expect(t.interestPct).toBeNull();
     expect(t.months).toBeNull();
+    expect(t.instalment).toBeNull();
+  });
+  it("bond takeover: rate defaults to the bank's, term to the bank's months left + 3", () => {
+    const t = productTerms(sampleDeal({ bank_interest_rate: "11.5", bank_remaining_months: "200" }), "bondTakeover");
+    expect(t.interestPct).toBe(11.5);
+    expect(t.months).toBe(203);
+    const typed = productTerms(sampleDeal({ bank_interest_rate: "11.5", bank_remaining_months: "200",
+      bond_interest_rate: "12", bond_term_months: "202" }), "bondTakeover");
+    expect(typed.interestPct).toBe(12);
+    expect(typed.months).toBe(202);
   });
   it("partnership: deposit from the Input tab, 7% over 360 months", () => {
     const t = productTerms(sampleDeal(), "partnership");
@@ -115,8 +132,9 @@ describe("deed fields", () => {
     expect(f.buyer_sign_place).toBe("Somerset West");
     expect(f.price_amount).toBe("R 750 000");
     expect(f.price_words).toBe("Seven Hundred and Fifty Thousand Rand");
-    expect(f.deposit_amount).toBe("R 230 000");
-    expect(f.attorney_firm).toBe("STBB — Lauren Sullivan");
+    expect(f.deposit_amount).toBe("R 50 000");
+    expect(f.deposit_words).toBe("Fifty Thousand Rand");
+    expect(f.attorney_firm).toBe(""); // Mokopane: no regional attorney
     expect(f.transfer_date).toBe(fridayOnOrAfter(42));
     expect(f.occupation_date).toBe("On Transfer");
     expect(f.inspection_days).toBe("14 business days");
@@ -153,13 +171,26 @@ describe("addendum fields", () => {
     expect(f.dos_date).toBe("2026-12-01");
     expect(f.balloon_amt).toBe("");
   });
-  it("bond takeover: the bond's balance, rate, term and instalment", () => {
+  it("bond takeover: price − deposit at the contract rate and term", () => {
     const f = addendumFields(sampleDeal({ bond_interest_rate: "11.75", bond_term_months: "240", dos_date: "2026-12-02" }), "bondTakeover");
-    expect(f.loan_amount).toBe("R 520 000");
+    expect(f.loan_amount).toBe("R 700 000");
     expect(f.interest_rate).toBe("11.75% per year");
     expect(f.loan_period).toBe(monthsWords(240));
-    expect(f.instalment).toBe("R 6 500");
+    expect(f.instalment).toBe(pdfRand(amortisedInstalment(700_000, 11.75, 240)));
     expect(f.dos_date).toBe("2026-12-02");
+    expect(f.balloon_amt).toBe("");
+    expect(f.balloon_date).toBe("");
+  });
+  it("an agreed settlement date fills the balloon date and the balance owed on it", () => {
+    const d = sampleDeal({ transfer_date: "2027-01-29", agreed_settlement_date: "2042-02-01" });
+    const f = addendumFields(d, "partnership");
+    expect(f.balloon_date).toBe("2042-02-01");
+    // First instalment 2027-02-28 (a month after transfer); 180 due by 2042-02-01.
+    expect(f.balloon_amt).toBe(pdfRand(balanceAfter(750_000, 7, 360, 180)));
+    const typed = addendumFields({ ...d, first_instal: "2027-03-01" }, "partnership");
+    expect(typed.balloon_amt).toBe(pdfRand(balanceAfter(750_000, 7, 360, 180))); // 2027-03-01 … 2042-02-01
+    const bt = addendumFields({ ...d, bank_interest_rate: "11", bank_remaining_months: "177" }, "bondTakeover");
+    expect(bt.balloon_amt).toBe("R 0"); // 180-month term paid off by then
   });
 });
 
@@ -172,5 +203,45 @@ describe("filename and warnings", () => {
     const ids = contractWarnings(sampleDeal({ leadSellerName: "Koos" }), "onSale").map((w) => w.id);
     expect(ids).toContain("sellerMismatch");
     expect(contractWarnings(sampleDeal(), "partnership")).toEqual([]);
+  });
+});
+
+describe("contract warnings (yellow)", () => {
+  const ids = (d, p) => contractWarnings(d, p).filter((w) => w.level === "warn").map((w) => w.id);
+  const bank = { bank_interest_rate: "11.5", bank_remaining_months: "200" };
+  it("bond takeover defaults raise no rate or term warning", () => {
+    expect(ids(sampleDeal({ ...bank, bondInstalment: 0 }), "bondTakeover")).toEqual([]);
+  });
+  it("rate below the bank's, term too short or too long", () => {
+    expect(ids(sampleDeal({ ...bank, bond_interest_rate: "11", bondInstalment: 0 }), "bondTakeover")).toEqual(["rateBelowBank"]);
+    expect(ids(sampleDeal({ ...bank, bond_term_months: "199", bondInstalment: 0 }), "bondTakeover")).toContain("termShort");
+    expect(ids(sampleDeal({ ...bank, bond_term_months: "204", bondInstalment: 0 }), "bondTakeover")).toEqual(["termLong"]);
+    expect(ids(sampleDeal({ ...bank, bond_term_months: "202", bondInstalment: 0 }), "bondTakeover")).toEqual([]);
+  });
+  it("instalment below the bank instalment doesn't cover the seller's bond payment", () => {
+    const d = sampleDeal({ ...bank, bondInstalment: 9_000 });
+    const w = contractWarnings(d, "bondTakeover").find((x) => x.id === "instalmentBelowBank");
+    expect(w.level).toBe("warn");
+    expect(w.text).toMatch(/doesn't cover the seller's bond payment/);
+    expect(ids(sampleDeal({ ...bank, bondInstalment: 5_000 }), "bondTakeover")).toEqual([]);
+  });
+  it("partnership: settlement before the earliest allowed", () => {
+    const base = { transfer_date: "2027-01-29" };
+    // 5% deposit → 15 years
+    expect(ids(sampleDeal({ ...base, agreed_settlement_date: "2042-01-28" }), "partnership")).toEqual(["settlementTooEarly"]);
+    expect(ids(sampleDeal({ ...base, agreed_settlement_date: "2042-01-29" }), "partnership")).toEqual([]);
+    // 10% deposit → 10 years
+    expect(ids(sampleDeal({ ...base, depositValue: 100_000, agreed_settlement_date: "2037-01-29" }), "partnership")).toEqual([]);
+    expect(ids(sampleDeal({ ...base, depositValue: 100_000, agreed_settlement_date: "2037-01-28" }), "partnership")).toEqual(["settlementTooEarly"]);
+    // 0% → no early settlement, 20-year minimum
+    const zero = contractWarnings(sampleDeal({ ...base, depositValue: 0, agreed_settlement_date: "2046-12-01" }), "partnership");
+    expect(zero.find((w) => w.id === "settlementTooEarly").text).toMatch(/no early settlement, minimum term 20 years/);
+  });
+  it("no agreed date, no settlement warnings; a bad date is flagged", () => {
+    expect(ids(sampleDeal(), "partnership")).toEqual([]);
+    expect(ids(sampleDeal({ agreed_settlement_date: "1 March 2040" }), "partnership")).toEqual(["settlementDate"]);
+  });
+  it("existing flags stay red", () => {
+    expect(contractWarnings(sampleDeal({ leadSellerName: "Koos" }), "onSale")[0].level).toBe("bad");
   });
 });
