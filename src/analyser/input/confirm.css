@@ -1,0 +1,27 @@
+/* Products / Confirm / Danger zone (ticket #7). Tokens only, from analyser.css. */
+.nsa-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; grid-column: 1 / -1; }
+.nsa-product { border: 1px solid var(--a-line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.nsa-product.on { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.nsa-product-pick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.nsa-product-pick input { width: 16px; height: 16px; accent-color: var(--a-accent); margin: 0; }
+.nsa-note { margin: 0; font-size: 13px; color: var(--a-ink-soft); grid-column: 1 / -1; }
+
+.nsa-confirmed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; grid-column: 1 / -1; }
+.nsa-confirmed-badge { background: var(--a-good-bg); color: var(--a-good); font-weight: 700; border-radius: 999px; padding: 6px 12px; }
+
+.nsa-btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--a-line); background: transparent; color: var(--a-ink); }
+.nsa-btn:disabled { opacity: .5; cursor: not-allowed; }
+.nsa-btn.primary { background: var(--a-accent); border-color: var(--a-accent); color: #fff; }
+.nsa-btn.ghost { color: var(--a-ink-soft); }
+.nsa-btn.bad { color: var(--a-bad); border-color: var(--a-bad); }
+.nsa-btn.bad.solid { background: var(--a-bad); color: #fff; }
+
+.nsa-danger { border-color: var(--a-bad); }
+.nsa-danger .nsa-section-title { color: var(--a-bad); }
+
+.nsa-modal-back { position: fixed; inset: 0; background: rgba(46, 58, 68, .45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.nsa-modal { background: var(--a-surface); color: var(--a-ink); border: 1px solid var(--a-line); border-radius: var(--a-radius); padding: 20px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.nsa-modal-title { margin: 0; font-size: 17px; color: var(--a-bad); overflow-wrap: anywhere; }
+.nsa-modal-body { margin: 0; color: var(--a-ink-soft); font-size: 14px; }
+.nsa-modal-error { margin: 0; color: var(--a-bad); background: var(--a-bad-bg); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.nsa-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
