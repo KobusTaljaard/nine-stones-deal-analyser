@@ -2,6 +2,7 @@ import { rand } from "../num.js";
 import { analyseBondTakeover, BAND_SCALE } from "../products/bondTakeover.js";
 import Verdict, { formatPct } from "./Verdict.jsx";
 import SellerNetBlock from "./SellerNetBlock.jsx";
+import TenantBuyerExit from "./TenantBuyerExit.jsx";
 import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
 import "./onSale.css";
 import "./bondTakeover.css";
@@ -24,8 +25,7 @@ export default function BondTakeoverTab({ deal }) {
       {r.offer > 0
         ? <SellerNetBlock deal={d} price={r.offer} title="What the seller nets at your offer" />
         : null}
-      {/* #13: tenant-buyer exit section (option fee, tenant-buyer rent,
-          monthly cash flow years 1–5) goes here, below the seller-net block. */}
+      <TenantBuyerExit deal={d} />
     </div>
   );
 }
