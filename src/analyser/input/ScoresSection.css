@@ -1,0 +1,26 @@
+/* Score pickers (Area, Condition, Occupancy). Uses the tokens from analyser.css. */
+.nsa-score { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nsa-score-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nsa-score-value { font-size: 13px; font-weight: 700; color: var(--a-ink); }
+.nsa-score.never .nsa-score-value { color: var(--a-bad); }
+
+.nsa-score-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.nsa-score-btn { min-height: 44px; border: 1px solid var(--a-line); border-radius: 8px; background: #fff;
+  color: var(--a-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.nsa-score-btn:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 1px; }
+.nsa-score-btn.on { background: var(--a-accent); border-color: var(--a-accent); color: #fff; }
+.nsa-score-btn.never { border-color: var(--a-bad); color: var(--a-bad); background: var(--a-bad-bg); }
+.nsa-score-btn.never.on { background: var(--a-bad); color: #fff; }
+
+.nsa-score-scale { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
+.nsa-score-scale li { display: flex; gap: 8px; padding: 4px 6px; border-radius: 6px; color: var(--a-ink-soft); }
+.nsa-score-scale li.on { background: var(--a-accent-soft); color: var(--a-ink); font-weight: 600; }
+.nsa-score-scale li.never { color: var(--a-bad); }
+.nsa-score-scale li.never.on { background: var(--a-bad-bg); }
+.nsa-score-n { flex: 0 0 auto; width: 14px; font-weight: 700; }
+.nsa-score-flag { margin-left: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  color: #fff; background: var(--a-bad); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+.nsa-score-note { margin: 0; }
+
+.nsa-score-banner { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 8px;
+  background: var(--a-bad-bg); color: var(--a-bad); font-weight: 700; border: 1px solid var(--a-bad); }
