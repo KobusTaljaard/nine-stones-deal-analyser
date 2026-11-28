@@ -1,30 +1,105 @@
-import { toNum, rand } from "../num.js";
-import { acquisitionCosts } from "../costs/acquisition.js";
+import { rand } from "../num.js";
+import { analyseOnSale } from "../products/onSale.js";
+import Verdict from "./Verdict.jsx";
+import SellerNetBlock from "./SellerNetBlock.jsx";
 import "./onSale.css";
 
-// On-sale tab. Calculated only; nothing here is editable.
+// On-sale tab (SPEC §4, §7). Calculated only; nothing here is editable.
+// Verdict on top, then every figure, whatever the verdict.
 export default function OnSaleTab({ deal }) {
+  const r = analyseOnSale(deal || {});
   return (
     <div className="nsa-stack">
-      <AcquisitionCosts price={toNum(deal.askingPrice)} />
+      <Verdict result={r} />
+      <Offers r={r} />
+      <Exits r={r} />
+      <AcquisitionCosts r={r} />
+      {r.offer > 0
+        ? <SellerNetBlock deal={deal} price={r.offer} title="What the seller nets at your offer" />
+        : null}
     </div>
   );
 }
 
-// Kobus's own transfer costs (seller → Kobus) at the seller's asking price.
-function AcquisitionCosts({ price }) {
+const show = (n) => (n === null || n === undefined ? "—" : rand(n));
+
+function Offers({ r }) {
+  const rows = [
+    ["Fee", r.marketValue < 1_000_000 ? "R100 000 below R1m market value" : "10% of market value", r.fee],
+    ["Repairs", "Ticked items on the Input tab", r.repairs],
+    ["Base offer", "70% ARV − fee − repairs − your acquisition costs", r.maxFromBase],
+    ["Best exit less fee and costs", r.bestExit ? `${r.bestExit.label.split(" – ")[0]} − fee − your acquisition costs` : "No exit priced yet", r.maxFromExit],
+  ];
   return (
     <section className="nsa-section">
-      <h3 className="nsa-section-title">Your acquisition costs</h3>
-      {price > 0
-        ? <CostTable price={price} />
-        : <p className="nso-empty">Enter the asking price on the Input tab.</p>}
+      <h3 className="nsa-section-title">Your offer</h3>
+      <table className="nso-costs">
+        <tbody>
+          {rows.map(([label, note, amount]) => (
+            <tr key={label}>
+              <th scope="row">{label}<small>{note}</small></th>
+              <td>{show(amount)}</td>
+            </tr>
+          ))}
+          <tr className="total">
+            <th scope="row">Maximum offer<small>Lower of the two, rounded down to R5 000</small></th>
+            <td>{show(r.maximumOffer)}</td>
+          </tr>
+          {r.seller.price > 0 && (
+            <tr>
+              <th scope="row">Seller's {r.seller.label}</th>
+              <td>{rand(r.seller.price)}</td>
+            </tr>
+          )}
+          {r.offer !== null && r.seller.price > 0 && (
+            <tr className="total">
+              <th scope="row">Offer<small>Never more than the seller asks</small></th>
+              <td>{rand(r.offer)}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </section>
   );
 }
 
-function CostTable({ price }) {
-  const c = acquisitionCosts(price);
+function Exits({ r }) {
+  return (
+    <section className="nsa-section">
+      <h3 className="nsa-section-title">Exits</h3>
+      <ul className="nso-exits">
+        {r.exits.map((e) => (
+          <li key={e.id} className={r.bestExit && r.bestExit.id === e.id ? "best" : ""}>
+            <div className="nso-exit-head">
+              <span className="nso-exit-label">{e.label}</span>
+              <span className="nso-exit-price">{e.price === null ? "—" : rand(e.price)}</span>
+            </div>
+            <small>
+              {e.price === null ? `Enter ${e.needs} to price this exit.` : e.note}
+              {r.bestExit && r.bestExit.id === e.id ? " · best exit" : ""}
+            </small>
+            {e.region && !e.region.recognised && e.price !== null && (
+              <small className="nso-bad">Region not recognised – Rest of SA yield used.</small>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Kobus's own transfer costs (seller → Kobus) at his offer price.
+function AcquisitionCosts({ r }) {
+  const c = r.costsAtOffer;
+  return (
+    <section className="nsa-section">
+      <h3 className="nsa-section-title">Your acquisition costs</h3>
+      {c ? <CostTable price={r.offer} c={c} /> : <p className="nso-empty">Shown once there is an offer price.</p>}
+    </section>
+  );
+}
+
+function CostTable({ price, c }) {
   const rows = [
     ["Transfer duty", "SARS table", c.duty],
     ["Conveyancing fee", "LSSA guideline, excl. VAT", c.lssa],
@@ -34,7 +109,7 @@ function CostTable({ price }) {
   ];
   return (
     <>
-      <p className="nso-at">At the seller's asking price of {rand(price)}</p>
+      <p className="nso-at">At your offer of {rand(price)}</p>
       <table className="nso-costs">
         <tbody>
           {rows.map(([label, note, amount]) => (
