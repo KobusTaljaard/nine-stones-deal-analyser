@@ -1,0 +1,39 @@
+import { rand } from "../num.js";
+import { sellerNet } from "../costs/sellerNet.js";
+import "./sellerNet.css";
+
+// What the seller nets at Kobus's price. These are the seller's costs;
+// they never reduce Kobus's price. A shortfall shows in red.
+export default function SellerNetBlock({ deal, price, title = "What the seller nets" }) {
+  const s = sellerNet(deal, price);
+  const short = s.net < 0;
+  const rows = [
+    ["Price", s.price, true],
+    ["Bond balance", -s.bondBalance, s.bondBalance > 0],
+    ["Bond cancellation", -s.cancellation, s.cancellation > 0],
+    ["Agent commission", -s.commission, s.commission > 0],
+    ["Arrears", -s.arrears, s.arrears > 0],
+  ].filter((r) => r[2]);
+  return (
+    <section className={"nsa-sn" + (short ? " nsa-sn-bad" : "")} aria-label={title}>
+      <h3 className="nsa-sn-title">{title}</h3>
+      <dl className="nsa-sn-rows">
+        {rows.map(([label, value]) => (
+          <div className="nsa-sn-row" key={label}>
+            <dt>{label}</dt>
+            <dd>{rand(value)}</dd>
+          </div>
+        ))}
+        <div className="nsa-sn-row nsa-sn-net">
+          <dt>Seller nets</dt>
+          <dd>{rand(s.net)}</dd>
+        </div>
+      </dl>
+      {short && (
+        <p className="nsa-sn-short" role="alert">
+          Shortfall of {rand(s.shortfall)}: the seller must bring this in to cancel the bond and pay costs.
+        </p>
+      )}
+    </section>
+  );
+}
