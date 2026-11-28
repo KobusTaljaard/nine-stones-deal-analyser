@@ -1,5 +1,5 @@
 // Fill the contract templates and merge them into one PDF per product (SPEC §9).
-// The fill rules are the old generator's (src/lib/contractFill.js, deleted by #18),
+// The fill rules are the old generator's (the old contractFill.js, now removed),
 // so a filled page looks the same as before.
 //
 // pdf-lib is passed in, so the browser can import it lazily (it stays out of the

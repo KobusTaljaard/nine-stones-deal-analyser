@@ -4,7 +4,7 @@ import { todayPlus, fridayOnOrAfter } from "../contract/format.js";
 // The property report (Lightstone, sometimes Loom or WinDeed) is the source of truth for
 // legal names; there is no live link, so everything here is typed in from the PDF.
 //
-// Keys reuse the old document generator's keys (src/lib/docFields.js) wherever one exists,
+// Keys reuse the old document generator's keys (the old docFields.js, now removed) wherever one exists,
 // so they line up with the AcroForm field names in deed.pdf / addA.pdf / addB.pdf:
 //   ls_* = property legal description, buyer_* = buyer (Nine Stones), attorney_*, dates and terms.
 // New keys with no docFields equivalent: leadSellerName, owners, ls_township,

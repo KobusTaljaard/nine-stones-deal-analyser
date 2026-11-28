@@ -1,5 +1,5 @@
 // How values are written on the contract templates. Moved from the old app's
-// src/lib/contractFill.js and src/lib/docFields.js (which #18 deletes) so the
+// the old contractFill.js and docFields.js (now removed) so the
 // filled PDFs read exactly as before. Pure.
 import { toNum } from "../num.js";
 
