@@ -99,9 +99,6 @@ export function instalmentCheck(deal) {
 // balance + bond arrears + rates arrears + levies arrears, each kept on its own
 // line. A price below that is the seller's shortfall: a yellow warning, not a
 // No. None of this changes the maximum offer or the Yes/No.
-//
-// `sellerEquity` (price − everything owed, at least 0) is still returned for
-// callers that read it; it is no longer cash paid at signing.
 export function cashYouNeed(deal, price) {
   const p = toNum(price);
   const bondBalance = Math.max(0, toNum(deal?.bondBalance));
@@ -122,7 +119,6 @@ export function cashYouNeed(deal, price) {
     arrears: a.total,
     owed,
     equity,
-    sellerEquity: Math.max(0, equity),
     shortfall: Math.max(0, -equity),
   };
 }

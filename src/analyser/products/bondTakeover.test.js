@@ -228,14 +228,13 @@ describe("cash you need", () => {
   it("shows a shortfall when the price is below bond + all arrears", () => {
     const c = cashYouNeed(deal({ bondBalance: 790_000, bondArrears: 10_000, ratesArrears: 15_000, leviesArrears: 5_000 }), 800_000);
     expect(c.equity).toBe(-20_000);
-    expect(c.sellerEquity).toBe(0);
     expect(c.shortfall).toBe(20_000);
     expect(c.total).toBe(RECORDAL_FEE);
   });
   it("reads an old single arrears as rates arrears", () => {
     const c = cashYouNeed(deal({ arrears: 20_000 }), 800_000);
     expect(c.ratesArrears).toBe(20_000);
-    expect(c.sellerEquity).toBe(180_000);
+    expect(c.equity).toBe(180_000);
   });
   it("no shortfall at exactly bond + arrears", () => {
     expect(cashYouNeed(deal({ bondBalance: 800_000 }), 800_000)).toMatchObject({ equity: 0, shortfall: 0 });
