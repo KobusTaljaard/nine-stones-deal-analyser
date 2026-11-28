@@ -313,7 +313,7 @@ function SettlementReadout({ deal, productKey, label }) {
           <ReadOut label="Settlement amount (balloon)" value={s.amount === null ? "—" : rand(s.amount)} />
           {s.paid !== null && (
             <p className="nsc-note nsc-wide">
-              Balance owed after {s.paid} monthly instalment{s.paid === 1 ? "" : "s"} from {first}. Check against Kobus's settlement sheet.
+              Balance owed after {s.paid} monthly instalment{s.paid === 1 ? "" : "s"} from {first}. This is the settlement amount: the same monthly schedule you send the attorney.
             </p>
           )}
         </>
