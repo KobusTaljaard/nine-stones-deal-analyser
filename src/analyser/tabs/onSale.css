@@ -14,3 +14,4 @@
 .nso-exit-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nso-exits small { color: var(--a-ink-soft); font-size: 12px; }
 .nso-exits small.nso-bad, .nso-bad { color: var(--a-bad); font-weight: 600; }
+.nso-combo { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--a-line); text-align: center; font-weight: 600; color: var(--a-ink); }

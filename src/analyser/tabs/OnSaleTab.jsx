@@ -2,15 +2,18 @@ import { rand } from "../num.js";
 import { analyseOnSale } from "../products/onSale.js";
 import Verdict from "./Verdict.jsx";
 import SellerNetBlock from "./SellerNetBlock.jsx";
+import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
+import { commentFor } from "../products/combination.js";
 import "./onSale.css";
 
 // On-sale tab (SPEC §4, §7). Calculated only; nothing here is editable.
-// Verdict on top, then every figure, whatever the verdict.
+// Verdict on top, then the score gauges, then every figure, whatever the verdict.
 export default function OnSaleTab({ deal }) {
   const r = analyseOnSale(deal || {});
   return (
     <div className="nsa-stack">
       <Verdict result={r} />
+      <Gauges deal={deal || {}} />
       <Offers r={r} />
       <Exits r={r} />
       <AcquisitionCosts r={r} />
@@ -18,6 +21,22 @@ export default function OnSaleTab({ deal }) {
         ? <SellerNetBlock deal={deal} price={r.offer} title="What the seller nets at your offer" />
         : null}
     </div>
+  );
+}
+
+// Area and Condition side by side, Occupancy smaller, and the one-line comment
+// on the combination. The gauges don't disqualify (only area/occupancy 1 do,
+// via the verdict); they show how low to go.
+function Gauges({ deal }) {
+  return (
+    <section className="nsa-section" aria-label="Scores">
+      <DialRow>
+        <ScoreDial {...dialProps(deal, "areaScore")} />
+        <ScoreDial {...dialProps(deal, "conditionScore")} />
+        <ScoreDial {...dialProps(deal, "occupancyScore")} size="sm" />
+      </DialRow>
+      <p className="nso-combo">{commentFor(deal)}</p>
+    </section>
   );
 }
 

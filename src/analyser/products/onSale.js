@@ -1,6 +1,7 @@
 import { toNum, rand } from "../num.js";
 import { rentMidpoint } from "../model/property.js";
-import { scoreOf, isNeverBuy, SCALES } from "../model/scores.js";
+import { scoreOf } from "../model/scores.js";
+import { neverBuyRule } from "./hardNo.js";
 import { repairsTotal } from "../model/repairs.js";
 import { agreedPrice } from "../model/products.js";
 import { regionFromAddress, REGION_YIELD } from "../region.js";
@@ -108,13 +109,6 @@ function joinAnd(items) {
   return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 }
 
-function neverBuyReason(deal) {
-  const bits = [];
-  if (scoreOf(deal, "areaScore") === 1) bits.push("area 1: " + SCALES.areaScore.levels[1].text.toLowerCase());
-  if (scoreOf(deal, "occupancyScore") === 1) bits.push("occupancy 1: " + SCALES.occupancyScore.levels[1].text.toLowerCase());
-  return bits.join("; ");
-}
-
 export function analyseOnSale(deal) {
   const d = deal || {};
   const mv = toNum(d.marketValue);
@@ -148,14 +142,9 @@ export function analyseOnSale(deal) {
 
   // Rules, in the order they show.
   const rules = [];
-  const neverBuy = isNeverBuy(d);
-  rules.push({
-    id: "neverBuy",
-    label: "Area and occupancy",
-    ok: !neverBuy,
-    reason: neverBuy ? neverBuyReason(d) : "Neither area nor occupancy is 1",
-    value: null,
-  });
+  const hardNo = neverBuyRule(d);
+  const neverBuy = !hardNo.ok;
+  rules.push(hardNo);
 
   const assessable = missing.length === 0;
   if (assessable) {
@@ -179,7 +168,7 @@ export function analyseOnSale(deal) {
   let headroom = null;
   if (neverBuy) {
     verdict = "no";
-    headline = `No – ${neverBuyReason(d)}`;
+    headline = `No – ${hardNo.reason}`;
   } else if (!assessable) {
     verdict = "incomplete";
     headline = `Can't assess yet – enter ${joinAnd(missing)}`;
