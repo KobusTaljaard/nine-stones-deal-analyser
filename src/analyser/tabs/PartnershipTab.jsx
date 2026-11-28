@@ -3,6 +3,8 @@ import { analysePartnership } from "../products/partnership.js";
 import Verdict from "./Verdict.jsx";
 import SellerNetBlock from "./SellerNetBlock.jsx";
 import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
+import Explainer from "../explainers/Explainer.jsx";
+import { RULE_EXPLAINERS } from "../explainers/text.js";
 import "./onSale.css";
 import "./partnership.css";
 
@@ -14,11 +16,11 @@ export default function PartnershipTab({ deal }) {
   const r = analysePartnership(d);
   return (
     <div className="nsa-stack">
-      <Verdict result={r} />
+      <Verdict result={r} explainer="partnership.verdict" rules={RULE_EXPLAINERS.partnership} />
       <section className="nsa-section" aria-label="Scores">
         <DialRow>
-          <ScoreDial {...dialProps(d, "areaScore")} />
-          <ScoreDial {...dialProps(d, "conditionScore")} />
+          <ScoreDial {...dialProps(d, "areaScore")} explainer="scores.area" />
+          <ScoreDial {...dialProps(d, "conditionScore")} explainer="scores.condition" />
         </DialRow>
       </section>
       <MaximumPrice r={r} />
@@ -41,26 +43,26 @@ function MaximumPrice({ r }) {
       <table className="nso-costs">
         <tbody>
           <tr>
-            <th scope="row">Deposit rule<small>{r.terms.rule}</small></th>
+            <th scope="row">Deposit rule<Explainer id="partnership.depositRule" /><small>{r.terms.rule}</small></th>
             <td>{r.marketValue > 0 ? rand(r.beforeRepairs) : "—"}</td>
           </tr>
           <tr>
-            <th scope="row">Repairs<small>Ticked items on the Input tab</small></th>
+            <th scope="row">Repairs<Explainer id="repairs" /><small>Ticked items on the Input tab</small></th>
             <td>{rand(-r.repairs)}</td>
           </tr>
           <tr className="total">
-            <th scope="row">Maximum price<small>Rounded down to R5 000</small></th>
+            <th scope="row">Maximum price<Explainer id="partnership.maximumPrice" /><small>Rounded down to R5 000<Explainer id="rounding5k" /></small></th>
             <td>{show(r.maximum)}</td>
           </tr>
           {r.seller.price > 0 && (
             <tr>
-              <th scope="row">Seller's {r.seller.label}</th>
+              <th scope="row">Seller's {r.seller.label}<Explainer id="sellerPrice" /></th>
               <td>{rand(r.seller.price)}</td>
             </tr>
           )}
           {r.offer !== null && r.seller.price > 0 && (
             <tr className="total">
-              <th scope="row">Offer<small>Never more than the seller asks</small></th>
+              <th scope="row">Offer<Explainer id="neverAboveAsk" /><small>Never more than the seller asks</small></th>
               <td>{rand(r.offer)}</td>
             </tr>
           )}
@@ -78,22 +80,23 @@ function Terms({ r }) {
       <table className="nso-costs">
         <tbody>
           <tr>
-            <th scope="row">Deposit<small>{Math.round(r.terms.depositPct * 100) / 100}% of market value</small></th>
+            <th scope="row">Deposit<Explainer id="partnership.deposit" /><small>{Math.round(r.terms.depositPct * 100) / 100}% of market value</small></th>
             <td>{rand(r.deposit)}</td>
           </tr>
           <tr>
-            <th scope="row">Financed by the seller<small>Offer − deposit</small></th>
+            <th scope="row">Financed by the seller<Explainer id="partnership.financed" /><small>Offer − deposit</small></th>
             <td>{cf ? rand(cf.principal) : "—"}</td>
           </tr>
           <tr className="total">
-            <th scope="row">Monthly instalment<small>7% a year over 30 years</small></th>
+            <th scope="row">Monthly instalment<Explainer id="partnership.instalment" /><small>7% a year over 30 years</small></th>
             <td>{cf ? rand(cf.instalment) : "—"}</td>
           </tr>
         </tbody>
       </table>
-      <p className="nsp-note">{r.terms.settlement}.</p>
+      <p className="nsp-note">{r.terms.settlement}.<Explainer id="partnership.settlement" /></p>
       <p className="nsp-note">
         Once paid off, you may take transfer immediately and register a bond in the seller's favour.
+        <Explainer id="partnership.transferOnPayoff" />
       </p>
     </section>
   );
@@ -104,7 +107,7 @@ function CashFlow({ r }) {
   if (!cf) {
     return (
       <section className="nsa-section">
-        <h3 className="nsa-section-title">Monthly cash flow</h3>
+        <h3 className="nsa-section-title">Monthly cash flow<Explainer id="partnership.cashFlowPerDoor" /></h3>
         <p className="nso-empty">Shown once there is a market value.</p>
       </section>
     );
@@ -112,23 +115,23 @@ function CashFlow({ r }) {
   const short = cf.shortfall > 0;
   return (
     <section className="nsa-section">
-      <h3 className="nsa-section-title">Monthly cash flow</h3>
+      <h3 className="nsa-section-title">Monthly cash flow<Explainer id="partnership.cashFlowPerDoor" /></h3>
       <p className="nso-at">At your offer of {rand(r.offer)}</p>
       <table className="nso-costs">
         <tbody>
           {cf.lines.map((l) => (
             <tr key={l.id}>
-              <th scope="row">{l.label}<small>{l.note}</small></th>
+              <th scope="row">{l.label}<Explainer id={LINE_EXPLAINERS[l.id]} /><small>{l.note}</small></th>
               <td>{rand(l.amount)}</td>
             </tr>
           ))}
           <tr className={"total" + (short ? " nsp-bad" : "")}>
-            <th scope="row">Net cash flow</th>
+            <th scope="row">Net cash flow<Explainer id="partnership.cashFlowPerDoor" /></th>
             <td>{rand(cf.net)}</td>
           </tr>
           <tr>
             <th scope="row">
-              Needed<small>R500 a door × {cf.doors} door{cf.doors === 1 ? "" : "s"}</small>
+              Needed<Explainer id="partnership.doors" /><small>R500 a door × {cf.doors} door{cf.doors === 1 ? "" : "s"}</small>
             </th>
             <td>{rand(cf.required)}</td>
           </tr>
@@ -143,19 +146,31 @@ function CashFlow({ r }) {
   );
 }
 
+// Cash-flow line id (partnershipCashFlow) → explainer id.
+const LINE_EXPLAINERS = {
+  rent: "rentMidpoint",
+  instalment: "partnership.instalment",
+  rates: "partnership.ratesLevies",
+  levies: "partnership.ratesLevies",
+  insurance: "partnership.insurance",
+  otherLoans: "partnership.otherLoans",
+  maintenance: "partnership.maintenanceVacancy",
+  vacancy: "partnership.maintenanceVacancy",
+};
+
 function CashYouNeed({ r }) {
   const c = r.cashYouNeed;
   return (
     <section className="nsa-section">
-      <h3 className="nsa-section-title">Cash you need</h3>
+      <h3 className="nsa-section-title">Cash you need<Explainer id="partnership.cashYouNeed" /></h3>
       <table className="nso-costs">
         <tbody>
           <tr>
-            <th scope="row">Deposit</th>
+            <th scope="row">Deposit<Explainer id="partnership.deposit" /></th>
             <td>{rand(c.deposit)}</td>
           </tr>
           <tr>
-            <th scope="row">Recordal fee<small>Negotiated; payable within 6 months of occupation</small></th>
+            <th scope="row">Recordal fee<Explainer id="recordalFee" /><small>Negotiated; payable within 6 months of occupation</small></th>
             <td>{rand(c.recordalFee)}</td>
           </tr>
           <tr className="total">

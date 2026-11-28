@@ -1,5 +1,6 @@
 import { rand } from "../num.js";
 import { sellerNet } from "../costs/sellerNet.js";
+import Explainer from "../explainers/Explainer.jsx";
 import "./sellerNet.css";
 
 // What the seller nets at Kobus's price. These are the seller's costs;
@@ -8,19 +9,19 @@ export default function SellerNetBlock({ deal, price, title = "What the seller n
   const s = sellerNet(deal, price);
   const short = s.net < 0;
   const rows = [
-    ["Price", s.price, true],
-    ["Bond balance", -s.bondBalance, s.bondBalance > 0],
-    ["Bond cancellation", -s.cancellation, s.cancellation > 0],
-    ["Agent commission", -s.commission, s.commission > 0],
-    ["Arrears", -s.arrears, s.arrears > 0],
+    ["Price", s.price, true, "neverAboveAsk"],
+    ["Bond balance", -s.bondBalance, s.bondBalance > 0, null],
+    ["Bond cancellation", -s.cancellation, s.cancellation > 0, "sellerNet.bondCancellation"],
+    ["Agent commission", -s.commission, s.commission > 0, "sellerNet.commission"],
+    ["Arrears", -s.arrears, s.arrears > 0, "sellerNet.arrears"],
   ].filter((r) => r[2]);
   return (
     <section className={"nsa-sn" + (short ? " nsa-sn-bad" : "")} aria-label={title}>
-      <h3 className="nsa-sn-title">{title}</h3>
+      <h3 className="nsa-sn-title">{title}<Explainer id="sellerNet" /></h3>
       <dl className="nsa-sn-rows">
-        {rows.map(([label, value]) => (
+        {rows.map(([label, value, , explainerId]) => (
           <div className="nsa-sn-row" key={label}>
-            <dt>{label}</dt>
+            <dt>{label}{explainerId ? <Explainer id={explainerId} /> : null}</dt>
             <dd>{rand(value)}</dd>
           </div>
         ))}

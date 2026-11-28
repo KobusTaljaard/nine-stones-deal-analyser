@@ -1,0 +1,49 @@
+/* Explainer light-bulb and pop-up (SPEC §8). Analyser tokens only. */
+.nsx-bulb {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; margin: -4px 0 -4px 4px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--a-ink-soft, #5d6a73); cursor: pointer; vertical-align: middle;
+  flex: none; text-transform: none; letter-spacing: normal;
+}
+.nsx-bulb:hover, .nsx-bulb.on { color: var(--a-warn, #a87a32); background: var(--a-warn-bg, #f3ead9); }
+.nsx-bulb:focus-visible { outline: 2px solid var(--a-accent, #4f6d7a); outline-offset: 1px; }
+.nsx-bulb svg { display: block; }
+
+.nsx-backdrop { display: none; }
+
+.nsx-pop {
+  position: fixed; z-index: 50;
+  left: var(--nsx-left); width: var(--nsx-width);
+  top: var(--nsx-top); bottom: var(--nsx-bottom); max-height: var(--nsx-max-h);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--a-surface, #fbfaf7); color: var(--a-ink, #2e3a44);
+  border: 1px solid var(--a-line, #dcd7cd); border-radius: var(--a-radius, 10px);
+  box-shadow: 0 8px 28px rgba(46, 58, 68, .18);
+  padding: 12px 14px 14px; text-align: left; font-size: 14px; line-height: 1.45;
+  font-weight: 400; text-transform: none; letter-spacing: normal; white-space: normal;
+}
+.nsx-pop:focus { outline: none; }
+
+.nsx-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.nsx-title { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 700; color: var(--a-ink, #2e3a44); }
+.nsx-close {
+  flex: none; width: 28px; height: 28px; margin: -4px -6px 0 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--a-ink-soft, #5d6a73); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.nsx-close:hover { background: var(--a-accent-soft, #e3e9ea); }
+
+.nsx-body p { margin: 0 0 8px; }
+.nsx-body ul { margin: 0 0 8px; padding-left: 20px; }
+.nsx-body li { margin: 2px 0; }
+.nsx-body > :last-child { margin-bottom: 0; }
+
+/* Phone: a bottom sheet across the full width. */
+@media (max-width: 600px) {
+  .nsx-backdrop { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(46, 58, 68, .25); }
+  .nsx-pop {
+    left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 75vh;
+    border-radius: 14px 14px 0 0; border-bottom: 0;
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}

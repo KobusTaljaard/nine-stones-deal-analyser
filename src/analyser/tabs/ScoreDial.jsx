@@ -1,4 +1,5 @@
 import { SCALES, scoreOf } from "../model/scores.js";
+import Explainer from "../explainers/Explainer.jsx";
 import "./scoreDial.css";
 
 // Rev-counter style gauge for a 1–5 score (SPEC §4, §5). Inline SVG, no library.
@@ -11,6 +12,7 @@ import "./scoreDial.css";
 //   score    – 1–5, or null / anything invalid for "not scored"
 //   caption  – optional line under the readout, e.g. the scale text for the score
 //   size     – "md" (default) or "sm" (a smaller dial, e.g. Occupancy)
+//   explainer – optional explainer id; shows a light-bulb by the label
 //
 // Must render inside .nsa (it uses the analyser colour tokens). Put dials in a
 // <DialRow> to get two per row at phone width, with a "sm" dial below them.
@@ -39,7 +41,7 @@ function segmentPath(level) {
 
 const valid = (v) => (Number.isInteger(v) && v >= 1 && v <= MAX ? v : null);
 
-export default function ScoreDial({ label, score, caption, size = "md" }) {
+export default function ScoreDial({ label, score, caption, size = "md", explainer = null }) {
   const s = valid(score);
   const needleDeg = s === null ? null : 180 - (s - 0.5) * (180 / MAX);
   const [nx, ny] = needleDeg === null ? [0, 0] : point(needleDeg, R - 14);
@@ -62,7 +64,7 @@ export default function ScoreDial({ label, score, caption, size = "md" }) {
         )}
       </svg>
       <figcaption className="nsd-cap">
-        <span className="nsd-label">{label}</span>
+        <span className="nsd-label">{label}{explainer ? <Explainer id={explainer} /> : null}</span>
         <span className={`nsd-value${s === null ? "" : ` nsd-l${s}`}`}>
           {s === null ? "Not scored" : `${s}/${MAX}`}
         </span>

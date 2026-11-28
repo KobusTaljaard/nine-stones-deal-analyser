@@ -1,5 +1,6 @@
 import { rand } from "../num.js";
 import { analyseTenantBuyer } from "../products/tenantBuyer.js";
+import Explainer from "../explainers/Explainer.jsx";
 import "./tenantBuyer.css";
 
 // "Exit – tenant buyer" section of the Bond takeover tab (#13). Read-only.
@@ -24,13 +25,13 @@ export default function TenantBuyerExit({ deal }) {
           <table className="nso-costs">
             <tbody>
               <tr className="total">
-                <th scope="row">Tenant-buyer price<small>Market value, fixed for the lease</small></th>
+                <th scope="row">Tenant-buyer price<Explainer id="tenantBuyer.price" /><small>Market value, fixed for the lease</small></th>
                 <td>{rand(r.price)}</td>
               </tr>
             </tbody>
           </table>
 
-          <h4 className="nst-sub">Option fee by term</h4>
+          <h4 className="nst-sub">Option fee by term<Explainer id="tenantBuyer.optionFee" /></h4>
           <div className="nst-scroll">
             <table className="nst-grid">
               <thead>
@@ -54,7 +55,7 @@ export default function TenantBuyerExit({ deal }) {
 
       {r.years && (
         <>
-          <h4 className="nst-sub">Your monthly cash flow</h4>
+          <h4 className="nst-sub">Your monthly cash flow<Explainer id="tenantBuyer.cashFlow" /></h4>
           <div className="nst-scroll">
             <table className="nst-grid">
               <thead>
@@ -64,7 +65,7 @@ export default function TenantBuyerExit({ deal }) {
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Tenant-buyer rent</th>{r.years.map((y) => <td key={y.year}>{rand(y.rent)}</td>)}</tr>
+                <tr><th scope="row">Tenant-buyer rent<Explainer id="tenantBuyer.rent" /></th>{r.years.map((y) => <td key={y.year}>{rand(y.rent)}</td>)}</tr>
                 <tr><th scope="row">Bond instalment</th>{r.years.map((y) => <td key={y.year}>{rand(-y.instalment)}</td>)}</tr>
                 <tr><th scope="row">Maintenance 5%</th>{r.years.map((y) => <td key={y.year}>{rand(-y.maintenance)}</td>)}</tr>
                 <tr><th scope="row">Vacancy 5%</th>{r.years.map((y) => <td key={y.year}>{rand(-y.vacancy)}</td>)}</tr>

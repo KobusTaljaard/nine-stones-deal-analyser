@@ -4,6 +4,8 @@ import Verdict, { formatPct } from "./Verdict.jsx";
 import SellerNetBlock from "./SellerNetBlock.jsx";
 import TenantBuyerExit from "./TenantBuyerExit.jsx";
 import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
+import Explainer from "../explainers/Explainer.jsx";
+import { RULE_EXPLAINERS } from "../explainers/text.js";
 import "./onSale.css";
 import "./bondTakeover.css";
 
@@ -16,7 +18,7 @@ export default function BondTakeoverTab({ deal }) {
   const r = analyseBondTakeover(d);
   return (
     <div className="nsa-stack">
-      <Verdict result={r} />
+      <Verdict result={r} explainer="bondTakeover.verdict" rules={RULE_EXPLAINERS.bondTakeover} />
       <Gauges deal={d} />
       <Instalment r={r} />
       <PriceChecks r={r} />
@@ -40,8 +42,8 @@ function Gauges({ deal }) {
   return (
     <section className="nsa-section" aria-label="Scores">
       <DialRow>
-        <ScoreDial {...area} caption={area.caption ? `${area.caption} · depth of the rental and tenant-buyer pool` : "Depth of the rental and tenant-buyer pool"} />
-        <ScoreDial {...condition} />
+        <ScoreDial {...area} caption={area.caption ? `${area.caption} · depth of the rental and tenant-buyer pool` : "Depth of the rental and tenant-buyer pool"} explainer="bondTakeover.area" />
+        <ScoreDial {...condition} explainer="bondTakeover.condition" />
       </DialRow>
     </section>
   );
@@ -53,13 +55,13 @@ function Instalment({ r }) {
   const c = r.instalment;
   return (
     <section className="nsa-section">
-      <h3 className="nsa-section-title">Instalment vs rent</h3>
+      <h3 className="nsa-section-title">Instalment vs rent<Explainer id="bondTakeover.instalmentVsRent" /></h3>
       {c ? (
         <>
           <table className="nso-costs">
             <tbody>
               <tr><th scope="row">Bond instalment<small>Monthly, taken over as is</small></th><td>{rand(c.instalment)}</td></tr>
-              <tr><th scope="row">Rent midpoint<small>An ordinary tenant must cover it if the tenant-buyer leaves</small></th><td>{rand(c.midpoint)}</td></tr>
+              <tr><th scope="row">Rent midpoint<Explainer id="rentMidpoint" /><small>An ordinary tenant must cover it if the tenant-buyer leaves</small></th><td>{rand(c.midpoint)}</td></tr>
             </tbody>
           </table>
           <p className={`nsb-chip nsb-tone-${c.tone}`}>
@@ -86,6 +88,7 @@ function PriceChecks({ r }) {
         <p className={`nsb-chip nsb-tone-${p.ok ? "green" : "red"}`}>
           <strong>{p.ok ? "Within 90%" : "Above 90%"}</strong>{" "}
           – the seller's {r.seller.label} is {formatPct(p.pct)} of market value (cap {rand(p.cap)})
+          <Explainer id="bondTakeover.priceVsMarket" />
         </p>
       ) : (
         <p className="nso-empty">Enter market value and the asking price.</p>
@@ -103,6 +106,7 @@ function BandBar({ band }) {
     <figure className="nsb-band">
       <figcaption className="nsb-band-cap">
         Your price {rand(band.price)}: <span className={`nsb-tone-text nsb-tone-${z.tone}`}>{z.label}</span>
+        <Explainer id="bondTakeover.priceBand" />
       </figcaption>
       <div className="nsb-band-bar" role="img" aria-label={`Price band: ${rand(band.price)}, ${z.label}`}>
         {band.segments.map((s) => (
@@ -130,21 +134,21 @@ function MaximumOffer({ r }) {
       <h3 className="nsa-section-title">Your offer</h3>
       <table className="nso-costs">
         <tbody>
-          <tr><th scope="row">90% of market value</th><td>{show(r.mvCap)}</td></tr>
-          <tr><th scope="row">Repairs<small>Ticked items on the Input tab</small></th><td>{r.repairs > 0 ? rand(-r.repairs) : rand(0)}</td></tr>
+          <tr><th scope="row">90% of market value<Explainer id="bondTakeover.priceVsMarket" /></th><td>{show(r.mvCap)}</td></tr>
+          <tr><th scope="row">Repairs<Explainer id="repairs" /><small>Ticked items on the Input tab</small></th><td>{r.repairs > 0 ? rand(-r.repairs) : rand(0)}</td></tr>
           <tr className="total">
-            <th scope="row">Maximum offer<small>90% of market value − repairs, rounded down to R5 000</small></th>
+            <th scope="row">Maximum offer<Explainer id="bondTakeover.maximumOffer" /><small>90% of market value − repairs, rounded down to R5 000<Explainer id="rounding5k" /></small></th>
             <td>{show(r.maximumOffer)}</td>
           </tr>
           {r.seller.price > 0 && (
             <tr>
-              <th scope="row">Seller's {r.seller.label}</th>
+              <th scope="row">Seller's {r.seller.label}<Explainer id="sellerPrice" /></th>
               <td>{rand(r.seller.price)}</td>
             </tr>
           )}
           {r.offer !== null && r.seller.price > 0 && (
             <tr className="total">
-              <th scope="row">Offer<small>Never more than the seller asks</small></th>
+              <th scope="row">Offer<Explainer id="neverAboveAsk" /><small>Never more than the seller asks</small></th>
               <td>{rand(r.offer)}</td>
             </tr>
           )}
@@ -158,7 +162,7 @@ function CashYouNeed({ r }) {
   const c = r.cash;
   return (
     <section className={"nsa-section" + (c && c.shortfall > 0 ? " nsb-short-box" : "")}>
-      <h3 className="nsa-section-title">Cash you need</h3>
+      <h3 className="nsa-section-title">Cash you need<Explainer id="bondTakeover.cashYouNeed" /></h3>
       {c ? (
         <>
           <p className="nso-at">At your offer of {rand(c.price)}</p>
@@ -168,10 +172,10 @@ function CashYouNeed({ r }) {
               <tr><th scope="row">Bond balance<small>You take this over</small></th><td>{rand(-c.bondBalance)}</td></tr>
               {c.arrears > 0 && <tr><th scope="row">Arrears</th><td>{rand(-c.arrears)}</td></tr>}
               <tr>
-                <th scope="row">Seller's equity<small>Paid to the seller at signing</small></th>
+                <th scope="row">Seller's equity<Explainer id="bondTakeover.sellerEquity" /><small>Paid to the seller at signing</small></th>
                 <td className={c.shortfall > 0 ? "nso-bad" : ""}>{rand(c.sellerEquity)}</td>
               </tr>
-              <tr><th scope="row">Recordal fee<small>Negotiated, payable within 6 months of occupation</small></th><td>{rand(c.recordalFee)}</td></tr>
+              <tr><th scope="row">Recordal fee<Explainer id="recordalFee" /><small>Negotiated, payable within 6 months of occupation</small></th><td>{rand(c.recordalFee)}</td></tr>
               <tr className="total"><th scope="row">Cash you need</th><td>{rand(c.total)}</td></tr>
             </tbody>
           </table>

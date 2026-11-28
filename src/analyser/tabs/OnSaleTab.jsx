@@ -4,6 +4,8 @@ import Verdict from "./Verdict.jsx";
 import SellerNetBlock from "./SellerNetBlock.jsx";
 import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
 import { commentFor } from "../products/combination.js";
+import Explainer from "../explainers/Explainer.jsx";
+import { RULE_EXPLAINERS } from "../explainers/text.js";
 import "./onSale.css";
 
 // On-sale tab (SPEC §4, §7). Calculated only; nothing here is editable.
@@ -12,7 +14,7 @@ export default function OnSaleTab({ deal }) {
   const r = analyseOnSale(deal || {});
   return (
     <div className="nsa-stack">
-      <Verdict result={r} />
+      <Verdict result={r} explainer="onSale.verdict" rules={RULE_EXPLAINERS.onSale} />
       <Gauges deal={deal || {}} />
       <Offers r={r} />
       <Exits r={r} />
@@ -31,11 +33,11 @@ function Gauges({ deal }) {
   return (
     <section className="nsa-section" aria-label="Scores">
       <DialRow>
-        <ScoreDial {...dialProps(deal, "areaScore")} />
-        <ScoreDial {...dialProps(deal, "conditionScore")} />
-        <ScoreDial {...dialProps(deal, "occupancyScore")} size="sm" />
+        <ScoreDial {...dialProps(deal, "areaScore")} explainer="scores.area" />
+        <ScoreDial {...dialProps(deal, "conditionScore")} explainer="scores.condition" />
+        <ScoreDial {...dialProps(deal, "occupancyScore")} size="sm" explainer="scores.occupancy" />
       </DialRow>
-      <p className="nso-combo">{commentFor(deal)}</p>
+      <p className="nso-combo">{commentFor(deal)}<Explainer id="onSale.combination" /></p>
     </section>
   );
 }
@@ -44,35 +46,35 @@ const show = (n) => (n === null || n === undefined ? "—" : rand(n));
 
 function Offers({ r }) {
   const rows = [
-    ["Fee", r.marketValue < 1_000_000 ? "R100 000 below R1m market value" : "10% of market value", r.fee],
-    ["Repairs", "Ticked items on the Input tab", r.repairs],
-    ["Base offer", "70% ARV − fee − repairs − your acquisition costs", r.maxFromBase],
-    ["Best exit less fee and costs", r.bestExit ? `${r.bestExit.label.split(" – ")[0]} − fee − your acquisition costs` : "No exit priced yet", r.maxFromExit],
+    ["Fee", r.marketValue < 1_000_000 ? "R100 000 below R1m market value" : "10% of market value", r.fee, "onSale.fee"],
+    ["Repairs", "Ticked items on the Input tab", r.repairs, "repairs"],
+    ["Base offer", "70% ARV − fee − repairs − your acquisition costs", r.maxFromBase, "onSale.baseOffer"],
+    ["Best exit less fee and costs", r.bestExit ? `${r.bestExit.label.split(" – ")[0]} − fee − your acquisition costs` : "No exit priced yet", r.maxFromExit, "onSale.exitCap"],
   ];
   return (
     <section className="nsa-section">
       <h3 className="nsa-section-title">Your offer</h3>
       <table className="nso-costs">
         <tbody>
-          {rows.map(([label, note, amount]) => (
+          {rows.map(([label, note, amount, explainerId]) => (
             <tr key={label}>
-              <th scope="row">{label}<small>{note}</small></th>
+              <th scope="row">{label}<Explainer id={explainerId} /><small>{note}</small></th>
               <td>{show(amount)}</td>
             </tr>
           ))}
           <tr className="total">
-            <th scope="row">Maximum offer<small>Lower of the two, rounded down to R5 000</small></th>
+            <th scope="row">Maximum offer<Explainer id="onSale.maximumOffer" /><small>Lower of the two, rounded down to R5 000<Explainer id="rounding5k" /></small></th>
             <td>{show(r.maximumOffer)}</td>
           </tr>
           {r.seller.price > 0 && (
             <tr>
-              <th scope="row">Seller's {r.seller.label}</th>
+              <th scope="row">Seller's {r.seller.label}<Explainer id="sellerPrice" /></th>
               <td>{rand(r.seller.price)}</td>
             </tr>
           )}
           {r.offer !== null && r.seller.price > 0 && (
             <tr className="total">
-              <th scope="row">Offer<small>Never more than the seller asks</small></th>
+              <th scope="row">Offer<Explainer id="neverAboveAsk" /><small>Never more than the seller asks</small></th>
               <td>{rand(r.offer)}</td>
             </tr>
           )}
@@ -90,7 +92,7 @@ function Exits({ r }) {
         {r.exits.map((e) => (
           <li key={e.id} className={r.bestExit && r.bestExit.id === e.id ? "best" : ""}>
             <div className="nso-exit-head">
-              <span className="nso-exit-label">{e.label}</span>
+              <span className="nso-exit-label">{e.label}<Explainer id={EXIT_EXPLAINERS[e.id]} /></span>
               <span className="nso-exit-price">{e.price === null ? "—" : rand(e.price)}</span>
             </div>
             <small>
@@ -98,7 +100,7 @@ function Exits({ r }) {
               {r.bestExit && r.bestExit.id === e.id ? " · best exit" : ""}
             </small>
             {e.region && !e.region.recognised && e.price !== null && (
-              <small className="nso-bad">Region not recognised – Rest of SA yield used.</small>
+              <small className="nso-bad">Region not recognised – Rest of SA yield used.<Explainer id="region" /></small>
             )}
           </li>
         ))}
@@ -107,12 +109,18 @@ function Exits({ r }) {
   );
 }
 
+const EXIT_EXPLAINERS = {
+  retail: "onSale.exitRetail",
+  landlord: "onSale.exitLandlord",
+  flipper: "onSale.exitFlipper",
+};
+
 // Kobus's own transfer costs (seller → Kobus) at his offer price.
 function AcquisitionCosts({ r }) {
   const c = r.costsAtOffer;
   return (
     <section className="nsa-section">
-      <h3 className="nsa-section-title">Your acquisition costs</h3>
+      <h3 className="nsa-section-title">Your acquisition costs<Explainer id="costs.acquisition" /></h3>
       {c ? <CostTable price={r.offer} c={c} /> : <p className="nso-empty">Shown once there is an offer price.</p>}
     </section>
   );
@@ -120,20 +128,20 @@ function AcquisitionCosts({ r }) {
 
 function CostTable({ price, c }) {
   const rows = [
-    ["Transfer duty", "SARS table", c.duty],
-    ["Conveyancing fee", "LSSA guideline, excl. VAT", c.lssa],
-    ["VAT on conveyancing", "15%", c.vat],
-    ["Deeds Office fee", "Transfer fee", c.deeds],
-    ["Lodgement", "Deeds Office, per deed", c.lodgement],
+    ["Transfer duty", "SARS table", c.duty, "costs.transferDuty"],
+    ["Conveyancing fee", "LSSA guideline, excl. VAT", c.lssa, "costs.conveyancing"],
+    ["VAT on conveyancing", "15%", c.vat, "costs.vat"],
+    ["Deeds Office fee", "Transfer fee", c.deeds, "costs.deedsOffice"],
+    ["Lodgement", "Deeds Office, per deed", c.lodgement, "costs.lodgement"],
   ];
   return (
     <>
       <p className="nso-at">At your offer of {rand(price)}</p>
       <table className="nso-costs">
         <tbody>
-          {rows.map(([label, note, amount]) => (
+          {rows.map(([label, note, amount, explainerId]) => (
             <tr key={label}>
-              <th scope="row">{label}<small>{note}</small></th>
+              <th scope="row">{label}<Explainer id={explainerId} /><small>{note}</small></th>
               <td>{rand(amount)}</td>
             </tr>
           ))}
