@@ -274,5 +274,5 @@ export function contractWarnings(deal, productKey) {
     if (productKey === "bondTakeover") out.push(...bondTakeoverWarnings(d, t.instalment));
     out.push(...settlementWarnings(d, productKey, t));
   }
-  return out.map((w) => ({ level: "bad", ...w }));
+  return out.map((w) => ({ level: "warn", ...w }));
 }

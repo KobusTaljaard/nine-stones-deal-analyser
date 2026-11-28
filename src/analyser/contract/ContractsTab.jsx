@@ -70,7 +70,7 @@ function ContractPrices({ deal }) {
                     : "No agreed price – using the maximum offer"}
               </small>
               {c.aboveMaximum && (
-                <p className="nsc-flag" role="alert">
+                <p className="nsc-warn" role="alert">
                   Agreed price is {rand(c.price - c.maximum)} above the maximum offer of {rand(c.maximum)}. The PDF can still be generated.
                 </p>
               )}
@@ -101,7 +101,7 @@ function Seller({ deal, set }) {
         ) : match ? (
           <p className="nsc-ok">Seller is one of the registered owners on the property report.</p>
         ) : (
-          <p className="nsc-flag" role="alert">Seller name doesn't match the registered owners on the property report.</p>
+          <p className="nsc-warn" role="alert">Seller name doesn't match the registered owners on the property report.</p>
         )}
       </div>
     </Section>
@@ -134,7 +134,7 @@ function Owners({ deal, set }) {
         ))}
       </ol>
       {overflow.length > 0 && (
-        <p className="nsc-flag nsc-gap" role="alert">
+        <p className="nsc-warn nsc-gap" role="alert">
           The template only has room for {SELLER_SLOTS} sellers – add the rest by hand. Owners 1 and 2 go on the
           contract; {overflow.map((o) => o.name || "an unnamed owner").join(", ")} must be written in.
         </p>

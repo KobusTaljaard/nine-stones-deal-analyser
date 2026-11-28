@@ -241,7 +241,7 @@ describe("contract warnings (yellow)", () => {
     expect(ids(sampleDeal(), "partnership")).toEqual([]);
     expect(ids(sampleDeal({ agreed_settlement_date: "1 March 2040" }), "partnership")).toEqual(["settlementDate"]);
   });
-  it("existing flags stay red", () => {
-    expect(contractWarnings(sampleDeal({ leadSellerName: "Koos" }), "onSale")[0].level).toBe("bad");
+  it("contract flags are yellow warnings, never a No", () => {
+    expect(contractWarnings(sampleDeal({ leadSellerName: "Koos" }), "onSale")[0].level).toBe("warn");
   });
 });
