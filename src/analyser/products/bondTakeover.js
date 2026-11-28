@@ -12,8 +12,8 @@ import { neverBuyRule } from "./hardNo.js";
 // (see onSale.js):
 //   { verdict: "yes" | "no" | "incomplete", headline, rules, missing, headroom, ... }
 //
-// The tenant-buyer exit (option fee, tenant-buyer rent, monthly cash flow) is
-// a later ticket and is not worked out here.
+// The tenant-buyer exit (option fee, tenant-buyer rent, monthly cash flow)
+// lives in tenantBuyer.js.
 
 export const MAX_MV_PCT = 0.90;
 export const INSTALMENT_AMBER_PCT = 0.20;
