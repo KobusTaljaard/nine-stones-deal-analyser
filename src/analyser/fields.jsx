@@ -1,5 +1,6 @@
 // Input controls for the analyser. Only the Input tab uses these.
-import { toNum } from "./num.js";
+import { useLayoutEffect, useRef, useState } from "react";
+import { toNum, groupTyped, parseTyped, caretAfterGrouping } from "./num.js";
 
 export function Section({ title, children }) {
   return (
@@ -20,17 +21,46 @@ export function Field({ label, hint, children }) {
   );
 }
 
-export function NumberField({ label, hint, value, onChange, prefix, suffix, min = 0 }) {
+export function NumberField({ label, hint, value, onChange, prefix, suffix }) {
   return (
     <Field label={label} hint={hint}>
       <span className="nsa-input-wrap">
         {prefix && <span className="nsa-affix">{prefix}</span>}
-        <input className="nsa-input" type="number" inputMode="decimal" min={min}
-          value={value === 0 ? "" : value} placeholder="0"
-          onChange={(e) => onChange(e.target.value === "" ? 0 : toNum(e.target.value))} />
+        <GroupedNumberInput value={value} onChange={onChange} />
         {suffix && <span className="nsa-affix">{suffix}</span>}
       </span>
     </Field>
+  );
+}
+
+// A text box that shows numbers with thousand separators ("1 000 000") while
+// typing. It keeps its own text while focused, so "12." or "0.0" isn't lost
+// mid-typing, and puts the caret back after the same digit after regrouping.
+function GroupedNumberInput({ value, onChange }) {
+  const ref = useRef(null);
+  const caret = useRef(null);
+  const [text, setText] = useState(null); // null = not editing; show the value
+  const shown = text !== null ? text : (toNum(value) === 0 ? "" : groupTyped(String(toNum(value))));
+
+  useLayoutEffect(() => {
+    if (caret.current !== null && ref.current) {
+      ref.current.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
+    }
+  });
+
+  return (
+    <input ref={ref} className="nsa-input" type="text" inputMode="decimal" autoComplete="off"
+      value={shown} placeholder="0"
+      onFocus={() => setText(shown)}
+      onBlur={() => setText(null)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        const formatted = groupTyped(raw);
+        caret.current = caretAfterGrouping(raw, e.target.selectionStart ?? raw.length, formatted);
+        setText(formatted);
+        onChange(parseTyped(formatted));
+      }} />
   );
 }
 
