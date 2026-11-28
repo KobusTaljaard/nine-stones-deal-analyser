@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
 import { R, defaultInputs, computeDeal, methodLabel } from "../lib/calc.js";
 import { Btn, Banner } from "./ui.jsx";
+import { isNewModel, isConfirmed } from "../analyser/model/index.js";
+import { createDeal as createNewDeal } from "../analyser/dealStore.js";
+import { rand } from "../analyser/num.js";
 
 function timeAgo(iso) {
   const d = new Date(iso);
@@ -15,7 +18,27 @@ function timeAgo(iso) {
   return d.toLocaleDateString("en-ZA");
 }
 
+function NewModelCard({ deal, onOpen }) {
+  const inp = deal.inputs || {};
+  return (
+    <div className={`ns-kcard ${isConfirmed(inp) ? "approved" : "fresh"}`} onClick={() => onOpen(deal.id, true)}>
+      <div>
+        <div className="ns-kcard-client">Deal {deal.deal_number ?? "—"}{deal.client_name ? ` · ${deal.client_name}` : ""}</div>
+        <div className="ns-kcard-addr">{inp.address || deal.property_address || "No address captured yet"}</div>
+      </div>
+      <div className="ns-kcard-foot">
+        <div>
+          <div className="ns-kcard-method">Market value</div>
+          <div className="ns-kcard-mao">{inp.marketValue > 0 ? rand(inp.marketValue) : "Not valued yet"}</div>
+        </div>
+        <div className="ns-kcard-time">{timeAgo(deal.updated_at)}</div>
+      </div>
+    </div>
+  );
+}
+
 function KanbanCard({ deal, onOpen }) {
+  if (isNewModel(deal.inputs)) return <NewModelCard deal={deal} onOpen={onOpen} />;
   const inp = { ...defaultInputs(), ...(deal.inputs || {}) };
   const c = computeDeal(inp);
   const isIsa = inp.preferredMethod === "isa";
@@ -80,7 +103,7 @@ export default function DealsList({ onOpen }) {
     setError(null);
     const { data, error: err } = await supabase
       .from("deals")
-      .select("id, client_name, property_address, inputs, updated_at, status")
+      .select("id, deal_number, client_name, property_address, inputs, updated_at, status")
       .eq("status", "active")
       .order("updated_at", { ascending: false });
     if (err) { setError(err.message); setDeals([]); return; }
@@ -91,24 +114,22 @@ export default function DealsList({ onOpen }) {
 
   async function createDeal() {
     setCreating(true);
-    const { data, error: err } = await supabase
-      .from("deals")
-      .insert({ client_name: "", property_address: "", inputs: defaultInputs() })
-      .select("id").single();
-    setCreating(false);
-    if (err) { setError(err.message); return; }
-    onOpen(data.id);
+    try { onOpen(await createNewDeal(), true); }
+    catch (err) { setError(err.message); }
+    finally { setCreating(false); }
   }
 
   const filtered = (deals || []).filter((d) => {
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (d.client_name || "").toLowerCase().includes(q)
-      || (d.property_address || "").toLowerCase().includes(q);
+      || (d.property_address || "").toLowerCase().includes(q)
+      || String(d.deal_number ?? "").includes(q);
   });
 
-  const fresh = filtered.filter((d) => !(d.inputs || {}).approved);
-  const done = filtered.filter((d) => (d.inputs || {}).approved);
+  const approved = (d) => isNewModel(d.inputs) ? isConfirmed(d.inputs) : !!(d.inputs || {}).approved;
+  const fresh = filtered.filter((d) => !approved(d));
+  const done = filtered.filter(approved);
 
   return (
     <div className="ns-shell">
@@ -129,7 +150,7 @@ export default function DealsList({ onOpen }) {
 
       <div className="ns-body">
         <div className="ns-wrap">
-          <input className="ns-search" type="text" placeholder="Search by client or address…"
+          <input className="ns-search" type="text" placeholder="Search by deal number, client or address…"
             value={query} onChange={(e) => setQuery(e.target.value)} />
 
           {error && <Banner tone="neg">Couldn't reach the database: {error}. Check your connection and reload.</Banner>}
