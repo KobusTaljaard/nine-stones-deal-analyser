@@ -6,9 +6,10 @@ import * as scores from "./scores.js";
 import * as money from "./money.js";
 import * as repairs from "./repairs.js";
 import * as products from "./products.js";
+import * as contract from "./contract.js";
 
 export const MODEL_VERSION = 2;
-const SECTIONS = [property, scores, money, repairs, products];
+const SECTIONS = [property, scores, money, repairs, products, contract];
 
 export function defaultDeal() {
   return Object.assign({ v: MODEL_VERSION }, ...SECTIONS.map((s) => s.defaults));

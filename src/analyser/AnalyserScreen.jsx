@@ -1,9 +1,11 @@
-// The rebuilt Deal Analyser: one Input tab, then one tab per product.
+// The rebuilt Deal Analyser: one Input tab, one tab per product, then Contracts
+// (only once a product is selected).
 import { useEffect, useRef, useState } from "react";
 import "./analyser.css";
 import { loadDeal, saveDeal } from "./dealStore.js";
 import InputTab from "./input/InputTab.jsx";
 import { visibleProductTabs } from "./tabs/index.js";
+import ContractsTab from "./contract/ContractsTab.jsx";
 
 const SAVE_DELAY_MS = 700;
 
@@ -35,6 +37,7 @@ export default function AnalyserScreen({ dealId, onBack, onDeleted }) {
 
   const products = visibleProductTabs(deal);
   const active = products.find((p) => p.key === tab);
+  const showContracts = products.length > 0;
   const ctx = { deal, set, dealId, dealNumber: loaded.dealNumber, onDeleted };
 
   return (
@@ -55,10 +58,12 @@ export default function AnalyserScreen({ dealId, onBack, onDeleted }) {
           {products.map((p) => (
             <button key={p.key} className={tab === p.key ? "on" : ""} onClick={() => setTab(p.key)}>{p.label}</button>
           ))}
+          {showContracts && <button className={tab === "contracts" ? "on" : ""} onClick={() => setTab("contracts")}>Contracts</button>}
         </nav>
       </header>
       <main className="nsa-wrap nsa-body">
-        {tab === "input" || !active ? <InputTab {...ctx} /> : <active.Component {...ctx} />}
+        {tab === "contracts" && showContracts ? <ContractsTab {...ctx} />
+          : tab === "input" || !active ? <InputTab {...ctx} /> : <active.Component {...ctx} />}
       </main>
     </div>
   );
