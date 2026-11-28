@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
-import { R, defaultInputs, computeDeal, methodLabel } from "../lib/calc.js";
-import { Btn, Banner } from "./ui.jsx";
+import { isConfirmed } from "../analyser/model/index.js";
+import { createDeal as createNewDeal } from "../analyser/dealStore.js";
+import { rand } from "../analyser/num.js";
 
 function timeAgo(iso) {
   const d = new Date(iso);
@@ -15,40 +16,18 @@ function timeAgo(iso) {
   return d.toLocaleDateString("en-ZA");
 }
 
-function KanbanCard({ deal, onOpen }) {
-  const inp = { ...defaultInputs(), ...(deal.inputs || {}) };
-  const c = computeDeal(inp);
-  const isIsa = inp.preferredMethod === "isa";
-
-  // A lead with no ARV yet produces a meaningless negative offer — the maths
-  // is just the minimum-profit floor with nothing to subtract it from. Say so
-  // plainly instead of showing a number that looks like a real figure.
-  const notValued = !(inp.arv > 0);
-  const raw = isIsa ? (c.isaViable ? c.isaMao : null) : c.cash;
-
-  let maoText, maoTone;
-  if (notValued) { maoText = "Not valued yet"; maoTone = "pending"; }
-  else if (raw === null) { maoText = "Not viable"; maoTone = "none"; }
-  else if (raw <= 0) { maoText = "No offer at these numbers"; maoTone = "none"; }
-  else { maoText = R(raw); maoTone = "ok"; }
-
+function DealCard({ deal, onOpen }) {
+  const inp = deal.inputs || {};
   return (
-    <div className={`ns-kcard ${inp.approved ? "approved" : "fresh"}`} onClick={() => onOpen(deal.id)}>
+    <div className={`ns-kcard ${isConfirmed(inp) ? "approved" : "fresh"}`} onClick={() => onOpen(deal.id)}>
       <div>
-        <div className="ns-kcard-client">{deal.client_name || "Unnamed lead"}</div>
-        <div className="ns-kcard-addr">{deal.property_address || "No address captured yet"}</div>
+        <div className="ns-kcard-client">Deal {deal.deal_number ?? "—"}{deal.client_name ? ` · ${deal.client_name}` : ""}</div>
+        <div className="ns-kcard-addr">{inp.address || deal.property_address || "No address captured yet"}</div>
       </div>
       <div className="ns-kcard-foot">
         <div>
-          <div className="ns-kcard-method">
-            {notValued ? "Awaiting valuation" : `${methodLabel(inp.preferredMethod)} · MAO`}
-          </div>
-          <div className="ns-kcard-mao" style={maoTone === "ok" ? undefined : {
-            fontSize: 13, fontWeight: 700,
-            color: maoTone === "pending" ? "var(--muted)" : "var(--neg)",
-          }}>
-            {maoText}
-          </div>
+          <div className="ns-kcard-method">Market value</div>
+          <div className="ns-kcard-mao">{inp.marketValue > 0 ? rand(inp.marketValue) : "Not valued yet"}</div>
         </div>
         <div className="ns-kcard-time">{timeAgo(deal.updated_at)}</div>
       </div>
@@ -80,7 +59,7 @@ export default function DealsList({ onOpen }) {
     setError(null);
     const { data, error: err } = await supabase
       .from("deals")
-      .select("id, client_name, property_address, inputs, updated_at, status")
+      .select("id, deal_number, client_name, property_address, inputs, updated_at, status")
       .eq("status", "active")
       .order("updated_at", { ascending: false });
     if (err) { setError(err.message); setDeals([]); return; }
@@ -91,24 +70,22 @@ export default function DealsList({ onOpen }) {
 
   async function createDeal() {
     setCreating(true);
-    const { data, error: err } = await supabase
-      .from("deals")
-      .insert({ client_name: "", property_address: "", inputs: defaultInputs() })
-      .select("id").single();
-    setCreating(false);
-    if (err) { setError(err.message); return; }
-    onOpen(data.id);
+    try { onOpen(await createNewDeal()); }
+    catch (err) { setError(err.message); }
+    finally { setCreating(false); }
   }
 
   const filtered = (deals || []).filter((d) => {
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (d.client_name || "").toLowerCase().includes(q)
-      || (d.property_address || "").toLowerCase().includes(q);
+      || (d.property_address || "").toLowerCase().includes(q)
+      || String(d.deal_number ?? "").includes(q);
   });
 
-  const fresh = filtered.filter((d) => !(d.inputs || {}).approved);
-  const done = filtered.filter((d) => (d.inputs || {}).approved);
+  const approved = (d) => isConfirmed(d.inputs);
+  const fresh = filtered.filter((d) => !approved(d));
+  const done = filtered.filter(approved);
 
   return (
     <div className="ns-shell">
@@ -121,18 +98,18 @@ export default function DealsList({ onOpen }) {
               <div className="ns-brand-sub">Deal Analyser</div>
             </div>
           </div>
-          <Btn kind="gold" onClick={createDeal} disabled={creating}>
+          <button type="button" className="ns-btn ns-btn-gold" onClick={createDeal} disabled={creating}>
             {creating ? "Creating…" : "+ New Deal"}
-          </Btn>
+          </button>
         </div>
       </div>
 
       <div className="ns-body">
         <div className="ns-wrap">
-          <input className="ns-search" type="text" placeholder="Search by client or address…"
+          <input className="ns-search" type="text" placeholder="Search by deal number, client or address…"
             value={query} onChange={(e) => setQuery(e.target.value)} />
 
-          {error && <Banner tone="neg">Couldn't reach the database: {error}. Check your connection and reload.</Banner>}
+          {error && <div className="ns-banner neg">Couldn't reach the database: {error}. Check your connection and reload.</div>}
 
           {deals === null && !error && <div className="ns-empty">Loading deals…</div>}
 
@@ -145,7 +122,7 @@ export default function DealsList({ onOpen }) {
           {fresh.length > 0 && (
             <Lane title="New leads — numbers not checked yet" count={fresh.length} colour="var(--fresh)">
               <div className="ns-grid">
-                {fresh.map((d) => <KanbanCard key={d.id} deal={d} onOpen={onOpen} />)}
+                {fresh.map((d) => <DealCard key={d.id} deal={d} onOpen={onOpen} />)}
               </div>
             </Lane>
           )}
@@ -153,7 +130,7 @@ export default function DealsList({ onOpen }) {
           {done.length > 0 && (
             <Lane title="Analysed & approved" count={done.length} colour="var(--pos)">
               <div className="ns-grid">
-                {done.map((d) => <KanbanCard key={d.id} deal={d} onOpen={onOpen} />)}
+                {done.map((d) => <DealCard key={d.id} deal={d} onOpen={onOpen} />)}
               </div>
             </Lane>
           )}

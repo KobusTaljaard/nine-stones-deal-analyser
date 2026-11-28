@@ -1,0 +1,12 @@
+/* Bond takeover: tenant-buyer exit. Analyser tokens only. Wide tables scroll
+   sideways inside their own box so the page never does. */
+.nst-exit { min-width: 0; }
+.nst-missing { margin-bottom: 12px; }
+.nst-sub { margin: 16px 0 8px; font-size: 14px; font-weight: 600; color: var(--a-ink); }
+.nst-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nst-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.nst-grid th, .nst-grid td { padding: 7px 0 7px 12px; border-bottom: 1px solid var(--a-line); text-align: right; white-space: nowrap; font-weight: 400; }
+.nst-grid th:first-child { text-align: left; padding-left: 0; }
+.nst-grid thead th { color: var(--a-ink-soft); font-size: 12px; font-weight: 600; }
+.nst-grid tr.total th, .nst-grid tr.total td { font-weight: 700; border-bottom: 0; }
+.nst-grid td.nso-bad { color: var(--a-bad); }

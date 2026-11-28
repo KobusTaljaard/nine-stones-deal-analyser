@@ -5,3 +5,5 @@ dist_r4/
 .env
 .env.local
 .vercel/
+.claude/worktrees/
+.playwright-mcp/

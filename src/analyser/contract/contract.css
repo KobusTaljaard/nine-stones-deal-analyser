@@ -1,0 +1,26 @@
+/* Contracts tab. Uses the analyser's tokens only. */
+.nsc-wide { grid-column: 1 / -1; }
+.nsc-note { margin: 0 0 12px; color: var(--a-ink-soft); font-size: 13px; }
+.nsc-wide .nsc-note { margin: 0; }
+.nsc-flag { margin: 0; padding: 10px 12px; border: 1px solid var(--a-bad); border-radius: 8px;
+  background: var(--a-bad-bg); color: var(--a-bad); font-weight: 600; }
+.nsc-warn { margin: 0; padding: 10px 12px; border: 1px solid var(--a-warn); border-radius: 8px;
+  background: var(--a-warn-bg); color: var(--a-warn); font-weight: 600; }
+.nsc-subhead { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+.nsc-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.nsc-ok { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--a-good-bg); color: var(--a-good); font-weight: 600; }
+
+.nsc-prices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.nsc-price { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--a-line); }
+.nsc-price:last-child { border-bottom: 0; padding-bottom: 0; }
+.nsc-price-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.nsc-price-label { font-weight: 600; }
+.nsc-price-amt { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nsc-price-src { color: var(--a-ink-soft); }
+
+.nsc-owners { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.nsc-owner { display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding-bottom: 12px; border-bottom: 1px solid var(--a-line); }
+.nsc-owner > .nsa-fields { width: 100%; }
+.nsc-textarea { resize: vertical; min-height: 64px; }
+.nsc-gap { margin-bottom: 12px; }

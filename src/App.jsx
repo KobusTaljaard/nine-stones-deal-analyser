@@ -1,19 +1,17 @@
 import { useState } from "react";
 import DealsList from "./components/DealsList.jsx";
-import DealCalculator from "./components/DealCalculator.jsx";
+import AnalyserScreen from "./analyser/AnalyserScreen.jsx";
 
 export default function App() {
   const [view, setView] = useState({ screen: "list", key: 0 });
+  const back = () => setView({ screen: "list", key: Date.now() });
 
-  if (view.screen === "calculator") {
-    return (
-      <DealCalculator
-        dealId={view.dealId}
-        onBack={() => setView({ screen: "list", key: Date.now() })}
-        onDeleted={() => setView({ screen: "list", key: Date.now() })}
-      />
-    );
+  if (view.screen === "analyser") {
+    return <AnalyserScreen dealId={view.dealId} onBack={back} onDeleted={back} />;
   }
 
-  return <DealsList key={view.key} onOpen={(dealId) => setView({ screen: "calculator", dealId })} />;
+  return (
+    <DealsList key={view.key}
+      onOpen={(dealId) => setView({ screen: "analyser", dealId })} />
+  );
 }

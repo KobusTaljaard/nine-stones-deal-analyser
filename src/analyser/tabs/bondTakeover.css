@@ -1,0 +1,49 @@
+/* Bond takeover tab. Analyser tokens only; the in-between band tones
+   (yellow, lime, orange) are mixed from them, not raw hex. */
+.nsb-band, .nsb-chip, .nsb-tone-text {
+  --nsb-green: var(--a-good);
+  --nsb-lime: color-mix(in srgb, var(--a-good) 55%, var(--a-warn));
+  --nsb-yellow: var(--a-warn); /* same warning colour as every other tab */
+  --nsb-amber: var(--a-warn);
+  --nsb-orange: color-mix(in srgb, var(--a-warn) 55%, var(--a-bad));
+  --nsb-red: var(--a-bad);
+}
+
+.nsb-chip { margin: 12px 0 4px; padding: 8px 10px; border-radius: 8px; font-size: 14px; border: 1px solid var(--a-line); }
+.nsb-chip.nsb-tone-green { background: var(--a-good-bg); color: var(--a-good); border-color: transparent; }
+.nsb-chip.nsb-tone-amber { background: var(--a-warn-bg); color: var(--a-warn); border-color: transparent; }
+.nsb-chip.nsb-tone-red { background: var(--a-bad-bg); color: var(--a-bad); border-color: var(--a-bad); font-weight: 600; }
+.nsb-note { display: block; color: var(--a-ink-soft); font-size: 12px; margin-top: 6px; }
+
+.nsb-tone-text { font-weight: 700; }
+.nsb-tone-text.nsb-tone-green { color: var(--nsb-green); }
+.nsb-tone-text.nsb-tone-lime { color: var(--nsb-lime); }
+.nsb-tone-text.nsb-tone-yellow { color: var(--nsb-yellow); }
+.nsb-tone-text.nsb-tone-amber { color: var(--nsb-amber); }
+.nsb-tone-text.nsb-tone-orange { color: var(--nsb-orange); }
+.nsb-tone-text.nsb-tone-red { color: var(--nsb-red); }
+
+.nsb-band { margin: 16px 0 0; }
+.nsb-band-cap { font-size: 14px; margin-bottom: 8px; }
+.nsb-band-bar { position: relative; height: 14px; border-radius: 7px; overflow: visible; background: var(--a-line); }
+.nsb-band-seg { position: absolute; top: 0; bottom: 0; opacity: .45; }
+.nsb-band-seg:first-child { border-radius: 7px 0 0 7px; }
+.nsb-band-seg:last-of-type { border-radius: 0 7px 7px 0; }
+.nsb-band-seg.on { opacity: 1; }
+.nsb-band-over { background-image: repeating-linear-gradient(45deg, transparent 0 4px, var(--a-surface) 4px 6px); }
+.nsb-bg-green { background-color: var(--nsb-green); }
+.nsb-bg-lime { background-color: var(--nsb-lime); }
+.nsb-bg-yellow { background-color: var(--nsb-yellow); }
+.nsb-bg-amber { background-color: var(--nsb-amber); }
+.nsb-bg-orange { background-color: var(--nsb-orange); }
+.nsb-bg-red { background-color: var(--nsb-red); }
+.nsb-band-marker { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px;
+  background: var(--a-ink); box-shadow: 0 0 0 2px var(--a-surface); }
+.nsb-band-ticks { position: relative; height: 18px; margin-top: 6px; font-size: 11px; color: var(--a-ink-soft); }
+.nsb-band-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.nsb-band-ticks span:first-child { transform: none; }
+
+/* Seller shortfall is a warning, not a No (Kobus, 2026-11-28): the seller can pay in. */
+.nsb-short-box { border-color: var(--a-warn); }
+.nsb-warn-text { color: var(--a-warn); font-weight: 700; }
+.nsb-short { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-warn-bg); color: var(--a-warn); font-size: 13px; font-weight: 600; }

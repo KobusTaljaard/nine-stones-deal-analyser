@@ -1,0 +1,17 @@
+/* On-sale tab. Uses the muted tokens from analyser.css. */
+.nso-costs { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nso-costs th, .nso-costs td { padding: 8px 0; border-bottom: 1px solid var(--a-line); text-align: left; font-weight: 400; vertical-align: top; }
+.nso-costs td { text-align: right; white-space: nowrap; padding-left: 12px; }
+.nso-costs th small { display: block; color: var(--a-ink-soft); font-size: 12px; }
+.nso-costs tr.total th, .nso-costs tr.total td { font-weight: 700; border-bottom: 0; padding-top: 10px; }
+.nso-at { margin: -4px 0 12px; color: var(--a-ink-soft); font-size: 13px; }
+.nso-empty { color: var(--a-ink-soft); margin: 0; }
+.nso-exits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nso-exits li { border: 1px solid var(--a-line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.nso-exits li.best { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.nso-exit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.nso-exit-label { font-weight: 600; min-width: 0; }
+.nso-exit-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nso-exits small { color: var(--a-ink-soft); font-size: 12px; }
+.nso-exits small.nso-bad, .nso-bad { color: var(--a-bad); font-weight: 600; }
+.nso-combo { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--a-line); text-align: center; font-weight: 600; color: var(--a-ink); }

@@ -1,0 +1,33 @@
+/* Score dial (rev-counter gauge). Analyser tokens only: level 1 shades toward
+   --a-bad, level 5 toward --a-good, both muted against the line colour. */
+.nsd { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.nsd-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nsd-md .nsd-svg { max-width: 200px; }
+.nsd-sm .nsd-svg { max-width: 140px; }
+
+.nsd-l1 { --nsd-tone: var(--a-bad); }
+.nsd-l2 { --nsd-tone: color-mix(in srgb, var(--a-good) 25%, var(--a-bad)); }
+.nsd-l3 { --nsd-tone: color-mix(in srgb, var(--a-good) 50%, var(--a-bad)); }
+.nsd-l4 { --nsd-tone: color-mix(in srgb, var(--a-good) 75%, var(--a-bad)); }
+.nsd-l5 { --nsd-tone: var(--a-good); }
+
+.nsd-seg { fill: none; stroke-width: 12; stroke-linecap: butt; stroke: color-mix(in srgb, var(--nsd-tone) 22%, var(--a-line)); }
+.nsd-seg.on { stroke: color-mix(in srgb, var(--nsd-tone) 80%, var(--a-surface)); }
+.nsd-none .nsd-seg { stroke: var(--a-line); }
+
+.nsd-needle line { stroke: var(--a-ink); stroke-width: 3; stroke-linecap: round; }
+.nsd-needle circle { fill: var(--a-ink); stroke: var(--a-surface); stroke-width: 2; }
+
+.nsd-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 4px; min-width: 0; }
+.nsd-label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--a-ink-soft); font-weight: 700; }
+.nsd-value { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--nsd-tone, var(--a-ink-soft)) 85%, var(--a-ink)); }
+.nsd-none .nsd-value { font-size: 14px; font-weight: 600; color: var(--a-ink-soft); padding: 3px 0; }
+.nsd-sm .nsd-value { font-size: 17px; }
+.nsd-caption { font-size: 12px; line-height: 1.35; color: var(--a-ink-soft); overflow-wrap: anywhere; }
+
+.nsd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .75fr); gap: 12px 16px; align-items: start; }
+@media (max-width: 560px) {
+  .nsd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .nsd-row > .nsd-sm { grid-column: 1 / -1; justify-self: center; width: 60%; }
+}

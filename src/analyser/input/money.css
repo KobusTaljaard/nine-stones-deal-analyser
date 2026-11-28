@@ -1,0 +1,9 @@
+/* Controls only the money section needs. Uses the analyser tokens. */
+.nsa-check { display: flex; align-items: center; gap: 8px; padding: 9px 0; font-size: 14px; font-weight: 600; color: var(--a-ink); cursor: pointer; }
+.nsa-check input { width: 18px; height: 18px; accent-color: var(--a-accent); margin: 0; }
+.nsa-mode { display: inline-flex; border: 1px solid var(--a-line); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+.nsa-mode button { border: 0; background: #fff; color: var(--a-ink-soft); font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+.nsa-mode button.on { background: var(--a-accent); color: #fff; }
+.nsa-deposit-other { font-size: 13px; color: var(--a-ink-soft); }
+.nsa-deposit-other strong { color: var(--a-ink); }
+.nsa-arrears-note { grid-column: 1 / -1; margin: 0; }
