@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { defaultDeal, normaliseDeal } from "./index.js";
-import { setOwner, addOwner, removeOwner, isSectional, emptyOwner } from "./contract.js";
-import { DOC_SEED } from "../../lib/docFields.js";
+import { setOwner, addOwner, removeOwner, isSectional, emptyOwner, NINE_STONES as DOC_SEED } from "./contract.js";
+import { fridayOnOrAfter, todayPlus } from "../contract/format.js";
 
 describe("contract defaults", () => {
   it("start with one empty owner and no lead seller name", () => {
@@ -16,6 +16,18 @@ describe("contract defaults", () => {
     expect(d.buyer_id_1).toBe(DOC_SEED.buyer_id_1);
     expect(d.buyer_email_1).toBe(DOC_SEED.buyer_email_1);
     expect(d.buyer_signatory).toBe(DOC_SEED.buyer_signatory);
+  });
+  it("attorney, dates and terms default as in the old generator", () => {
+    const d = defaultDeal();
+    expect(d.attorney_firm).toBe("STBB — Lauren Sullivan");
+    expect(d.attorney_address).toBe("24 Blaauwberg Road, Blouberg");
+    expect(d.transfer_date).toBe(fridayOnOrAfter(42));
+    expect(new Date(d.transfer_date + "T12:00:00Z").getUTCDay()).toBe(5);
+    expect(d.occupation_date).toBe("On Transfer");
+    expect(d.offer_expiry).toBe(todayPlus(5));
+    expect(d.inspection_days).toBe("14 business days");
+    expect(d.bond_amount).toBe("");
+    expect(d.property_address).toBe("");
   });
   it("are not shared between deals", () => {
     const a = defaultDeal();

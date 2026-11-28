@@ -18,3 +18,5 @@
 .nsc-owner { display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
   padding-bottom: 12px; border-bottom: 1px solid var(--a-line); }
 .nsc-owner > .nsa-fields { width: 100%; }
+.nsc-textarea { resize: vertical; min-height: 64px; }
+.nsc-gap { margin-bottom: 12px; }
