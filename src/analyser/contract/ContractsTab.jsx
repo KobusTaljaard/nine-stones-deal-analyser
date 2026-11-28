@@ -1,14 +1,21 @@
 import { useState } from "react";
-import { Section, TextField, SelectField, Field } from "../fields.jsx";
+import { Section, TextField, SelectField, Field, ReadOut } from "../fields.jsx";
 import { rand } from "../num.js";
 import { selectedProducts, isProductSelected } from "../model/products.js";
 import { PRODUCT_TABS } from "../tabs/index.js";
-import { SECTIONAL_OPTIONS, isSectional, ownersOf, setOwner, addOwner, removeOwner } from "../model/contract.js";
+import {
+  SECTIONAL_OPTIONS, ATTORNEY_KEYS, isSectional, ownersOf, setOwner, addOwner, removeOwner,
+} from "../model/contract.js";
 import { sellerMatchesOwners, contractPrice } from "./checks.js";
 import {
   DOCUMENTS, SELLER_SLOTS, documentsFor, contractFilename, contractWarnings, contractSellers,
-  composePropertyDescription,
+  composePropertyDescription, productTerms,
 } from "./documents.js";
+import { effectiveAttorney, attorneyNote } from "./attorney.js";
+import {
+  bondTakeoverRateTerm, bondTakeoverWarnings, agreedSettlement, settlementWarnings,
+  earliestPartnershipSettlement, firstInstalmentDate, BOND_EXTRA_MONTHS,
+} from "./settlement.js";
 import { buildContractPdf } from "./pdf.js";
 import "./contract.css";
 
@@ -178,14 +185,31 @@ function PropertyDescription({ deal, set }) {
   );
 }
 
+// Shows the attorney that goes on the contract: the typed one, else the regional
+// default. The first edit writes all four shown values, so editing one field keeps
+// the other three; clearing all four (or "Use the regional default") goes back.
 function Attorney({ deal, set }) {
-  const t = (key, label) => <TextField key={key} label={label} value={deal[key]} onChange={(v) => set({ [key]: v })} />;
+  const eff = effectiveAttorney(deal);
+  const edit = (key) => (v) => set({ ...Object.fromEntries(ATTORNEY_KEYS.map((k) => [k, eff[k]])), [key]: v });
+  const t = (key, label) => <TextField key={key} label={label} value={eff[key]} onChange={edit(key)} />;
   return (
     <Section title="Conveyancing attorney">
       {t("attorney_firm", "Firm and person")}
       {t("attorney_phone", "Phone")}
       {t("attorney_email", "Email")}
       {t("attorney_address", "Address")}
+      <div className="nsc-wide nsc-row">
+        <p className="nsc-note">
+          {attorneyNote(deal)} (from the property address)
+          {eff.source === "typed" ? " – typed by hand for this deal." : "."}
+        </p>
+        {eff.source === "typed" && (
+          <button type="button" className="nsa-btn"
+            onClick={() => set(Object.fromEntries(ATTORNEY_KEYS.map((k) => [k, ""])))}>
+            Use the regional default
+          </button>
+        )}
+      </div>
     </Section>
   );
 }
@@ -221,15 +245,83 @@ function InstalmentTerms({ deal, set }) {
       <p className="nsc-note nsc-wide">
         The price, deposit, balance and instalment come from the product analysis.
         {partnership && " Property partnership: 7% a year over 360 months on price − deposit."}
-        {bond && " Bond takeover: the balance is price − seller's equity; type the bond's rate and months left from the bond statement."}
+        {bond && " Bond takeover: the balance is price − deposit (Input tab); type the bank's rate and months left from the bond statement."}
       </p>
       {t("dos_date", "Deed of Sale signed on", { hint: "Blank = the buyer's signing date", placeholder: "yyyy-mm-dd" })}
-      {t("first_instal", "First instalment due", { placeholder: "yyyy-mm-dd" })}
-      {t("balloon_amt", "Balloon / final amount (R)", { placeholder: "Blank = none" })}
-      {t("balloon_date", "Balloon due (date)", { placeholder: "yyyy-mm-dd" })}
-      {bond && t("bond_interest_rate", "Bond takeover: bond interest rate (% a year)", { placeholder: "e.g. 11.75" })}
-      {bond && t("bond_term_months", "Bond takeover: months left on the bond", { placeholder: "e.g. 240" })}
+      {t("first_instal", "First instalment due", { hint: "Blank = one month after the transfer date", placeholder: "yyyy-mm-dd" })}
+      {t("agreed_settlement_date", "Agreed early settlement date", {
+        hint: "Only if an early settlement was agreed. Blank = runs the full term.",
+        placeholder: "yyyy-mm-dd",
+      })}
+      {bond && <BondTakeoverTerms deal={deal} set={set} />}
+      {bond && <SettlementReadout deal={deal} productKey="bondTakeover" label="Bond takeover" />}
+      {partnership && <SettlementReadout deal={deal} productKey="partnership" label="Property partnership" />}
     </Section>
+  );
+}
+
+function Warnings({ list }) {
+  return list.map((w) => (
+    <p key={w.id} className={`nsc-wide ${w.level === "warn" ? "nsc-warn" : "nsc-flag"}`} role="alert">{w.text}</p>
+  ));
+}
+
+// Bond takeover Addendum B: the bank's rate and months left (bond statement), and the
+// contract's rate and term, which default to the bank's rate and months left + 3.
+function BondTakeoverTerms({ deal, set }) {
+  const rt = bondTakeoverRateTerm(deal);
+  const terms = productTerms(deal, "bondTakeover");
+  const t = (key, label, extra) => <TextField key={key} label={label} value={deal[key]} onChange={(v) => set({ [key]: v })} {...extra} />;
+  return (
+    <>
+      <h3 className="nsc-wide nsc-subhead">Bond takeover (Addendum B)</h3>
+      {t("bank_interest_rate", "Bank's interest rate (% a year)", { hint: "From the bond statement", placeholder: "e.g. 11.75" })}
+      {t("bank_remaining_months", "Bank's remaining term (months)", { hint: "From the bond statement", placeholder: "e.g. 240" })}
+      {t("bond_interest_rate", "Contract interest rate (% a year)", {
+        hint: "Match the bank's rate or sit just above it. Blank = the bank's rate.",
+        placeholder: rt.bankRate === null ? "Bank's rate" : `${rt.bankRate} (bank's rate)`,
+      })}
+      {t("bond_term_months", "Contract term (months)", {
+        hint: `The bank's remaining term plus 2–${BOND_EXTRA_MONTHS} months, so the seller's bond is paid first. Blank = bank's + ${BOND_EXTRA_MONTHS}.`,
+        placeholder: rt.bankMonths === null ? `Bank's + ${BOND_EXTRA_MONTHS}` : `${rt.bankMonths + BOND_EXTRA_MONTHS} (bank's + ${BOND_EXTRA_MONTHS})`,
+      })}
+      <ReadOut label="Contract instalment (price − deposit, amortised)"
+        value={terms.instalment === null ? "— (needs a price, rate and term)" : rand(terms.instalment)} />
+      <ReadOut label="Bank instalment (Input tab)" value={rt.bankInstalment === null ? "—" : rand(rt.bankInstalment)} />
+      <Warnings list={bondTakeoverWarnings(deal, terms.instalment)} />
+    </>
+  );
+}
+
+// The balloon fields the addenda get from the agreed settlement date.
+function SettlementReadout({ deal, productKey, label }) {
+  const terms = productTerms(deal, productKey);
+  const s = agreedSettlement(deal, terms);
+  const earliest = productKey === "partnership" ? earliestPartnershipSettlement(deal) : null;
+  const first = firstInstalmentDate(deal);
+  return (
+    <>
+      <h3 className="nsc-wide nsc-subhead">{label}: settlement</h3>
+      {earliest && (
+        <p className="nsc-note nsc-wide">
+          {earliest.label}{earliest.date ? ` – from the transfer date: ${earliest.date}.` : "."}
+        </p>
+      )}
+      {s.date ? (
+        <>
+          <ReadOut label="Settlement date (balloon date)" value={s.date} />
+          <ReadOut label="Settlement amount (balloon)" value={s.amount === null ? "—" : rand(s.amount)} />
+          {s.paid !== null && (
+            <p className="nsc-note nsc-wide">
+              Balance owed after {s.paid} monthly instalment{s.paid === 1 ? "" : "s"} from {first}. Check against Kobus's settlement sheet.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="nsc-note nsc-wide">No early settlement agreed: the balloon fields stay blank and the sale runs its full term.</p>
+      )}
+      <Warnings list={settlementWarnings(deal, productKey, terms)} />
+    </>
   );
 }
 
@@ -250,7 +342,7 @@ function saveFile(bytes, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-// One merged PDF per selected product. Red flags show next to the button but never block it.
+// One merged PDF per selected product. Flags (red) and warnings (yellow) show next to the button but never block it.
 function Generate({ deal }) {
   const [busy, setBusy] = useState(null);
   const [errors, setErrors] = useState({});
@@ -288,7 +380,7 @@ function Generate({ deal }) {
               <small className="nsc-price-src">
                 {documentsFor(key).map((d) => DOCUMENTS[d].label).join(" + ")} · {contractFilename(deal, key)}
               </small>
-              {warnings.map((w) => <p key={w.id} className="nsc-flag" role="alert">{w.text}</p>)}
+              {warnings.map((w) => <p key={w.id} className={w.level === "warn" ? "nsc-warn" : "nsc-flag"} role="alert">{w.text}</p>)}
               {errors[key] && <p className="nsc-flag" role="alert">{errors[key]}</p>}
             </li>
           );

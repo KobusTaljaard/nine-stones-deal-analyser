@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { regionFromAddress, REGION_YIELD } from "./region.js";
+import { regionFromAddress, REGION_YIELD, isKwaZuluNatal } from "./region.js";
 
 const r = (a) => regionFromAddress(a);
 
@@ -66,5 +66,36 @@ describe("regionFromAddress", () => {
 
   it("yields per region", () => {
     expect(REGION_YIELD).toEqual({ capeTown: 0.10, gauteng: 0.12, rest: 0.14 });
+  });
+});
+
+describe("isKwaZuluNatal", () => {
+  const k = (a) => isKwaZuluNatal(a);
+  it("by postal code (2900-4709, approximate)", () => {
+    expect(k("10 Smith St, Durban, 4001")).toBe(true);
+    expect(k("Margate 4275")).toBe(true);
+    expect(k("Pietermaritzburg 3201")).toBe(true);
+    expect(k("Newcastle 2940")).toBe(true);
+    expect(k("Kokstad 4700")).toBe(true);
+    expect(k("Matatiele 4730")).toBe(false);
+    expect(k("Zeerust 2865")).toBe(false);
+  });
+  it("the postal code wins over place names", () => {
+    expect(k("Durban Road, Bellville, 7530")).toBe(false);
+  });
+  it("by place name", () => {
+    for (const a of ["Umhlanga Rocks", "12 Beach Rd, Ballito", "Port Shepstone", "Richards Bay",
+      "Ladysmith, KZN", "Somewhere, KwaZulu-Natal", "Pinetown", "Uvongo, South Coast"]) {
+      expect(k(a)).toBe(true);
+    }
+  });
+  it("not KZN", () => {
+    for (const a of ["Sea Point, Cape Town", "Sandton", "Stellenbosch", "Polokwane", "", "Durban Street, Bellville"]) {
+      expect(k(a)).toBe(false);
+    }
+  });
+  it("regionFromAddress is unchanged: KZN is still Rest of SA", () => {
+    expect(regionFromAddress("Durban 4001")).toMatchObject({ region: "rest", recognised: true });
+    expect(regionFromAddress("Margate")).toMatchObject({ region: "rest", recognised: true, matchedBy: "place" });
   });
 });

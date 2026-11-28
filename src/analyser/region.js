@@ -174,9 +174,9 @@ function findPostalCode(words) {
 
 // Every place-name hit, with the word index where it ends. The hit nearest
 // the end of the address wins: towns come after street names.
-function findPlace(words) {
+function findPlace(words, places = PLACES) {
   let best = null;
-  for (const [region, names] of Object.entries(PLACES)) {
+  for (const [region, names] of Object.entries(places)) {
     for (const name of names) {
       const parts = normalise(name).split(" ");
       for (let i = 0; i + parts.length <= words.length; i++) {
@@ -201,4 +201,48 @@ export function regionFromAddress(address) {
   const place = findPlace(words);
   if (place) return result(place.region, true, "place", place.name);
   return result("rest", false);
+}
+
+// KwaZulu-Natal (Contracts tab: which conveyancing attorney is the default;
+// DECISIONS "Corrections"). Separate from regionFromAddress, whose three
+// regions and yields are unchanged: a KZN address is still Rest of SA there.
+//
+// Postal codes 2900-4709 are treated as KZN. APPROXIMATE, from well-known town
+// codes rather than a full SAPO list:
+//   2900-2999  Newcastle 2940, Utrecht 2980, Charlestown (2899 and below is
+//              North West / Mpumalanga: Zeerust 2865, Volksrust 2470)
+//   3000-3299  Dundee, Vryheid 3100, Pietermaritzburg 3201, Howick 3290,
+//              Umzimkulu 3297 (KZN since 2006)
+//   3300-3699  Estcourt 3310, Ladysmith 3370, Pinetown 3610, Westville, Kloof
+//   3800-3999  Eshowe, Ulundi, Empangeni 3880, Richards Bay 3900
+//   4000-4499  Durban 4001, Umhlanga 4319, Amanzimtoti 4126, Port Shepstone 4240,
+//              Margate 4275, Ballito 4420, KwaDukuza / Stanger 4450
+//   4500-4709  Harding, Kokstad 4700. 4710 and up (Cedarville, Matatiele 4730,
+//              Mount Ayliff) is Eastern Cape.
+// As with regionFromAddress, a postal code wins over place names; without one,
+// the place name nearest the end of the address decides.
+const KZN_POSTAL = [2900, 4709];
+
+const KZN_PLACES = [
+  "kwazulu natal", "kzn", "natal", "ethekwini",
+  "durban", "durban north", "umhlanga", "umhlanga rocks", "ballito", "salt rock", "umhlali",
+  "sheffield beach", "zimbali", "umdloti", "mount edgecombe", "la lucia", "tongaat", "verulam",
+  "phoenix", "kwamashu", "umlazi", "chatsworth", "queensburgh", "glenwood", "musgrave",
+  "pinetown", "westville", "hillcrest", "kloof", "gillitts", "amanzimtoti",
+  "kingsburgh", "umkomaas", "scottburgh", "pennington", "hibberdene", "port shepstone",
+  "uvongo", "margate", "shelly beach", "ramsgate", "southbroom", "port edward", "munster",
+  "pietermaritzburg", "maritzburg", "howick", "hilton", "mooi river", "estcourt", "ladysmith",
+  "newcastle", "dundee", "vryheid", "utrecht", "glencoe", "greytown", "kokstad", "harding",
+  "ixopo", "underberg", "himeville", "bergville", "winterton", "richards bay", "empangeni",
+  "eshowe", "mtunzini", "ulundi", "st lucia", "mtubatuba", "hluhluwe", "pongola", "stanger",
+  "kwadukuza", "umzinto", "umzimkulu",
+];
+
+export function isKwaZuluNatal(address) {
+  const words = normalise(address).split(" ").filter(Boolean);
+  const code = findPostalCode(words);
+  if (code) return Number(code) >= KZN_POSTAL[0] && Number(code) <= KZN_POSTAL[1];
+  // KZN first so it wins a tie with the same name in the Rest of SA list.
+  const place = findPlace(words, { kzn: KZN_PLACES, ...PLACES });
+  return place?.region === "kzn";
 }
