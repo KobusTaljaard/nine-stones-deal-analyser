@@ -7,6 +7,7 @@
 .nsa-sn-row dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--a-ink); }
 .nsa-sn-net { border-top: 1px solid var(--a-line); margin-top: 4px; padding-top: 8px; font-weight: 700; color: var(--a-ink); }
 .nsa-sn-net dd { font-weight: 700; }
-.nsa-sn-bad { border-color: var(--a-bad); }
-.nsa-sn-bad .nsa-sn-net, .nsa-sn-bad .nsa-sn-net dd { color: var(--a-bad); }
-.nsa-sn-short { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-bad-bg); color: var(--a-bad); font-size: 13px; font-weight: 600; }
+/* A shortfall is a warning (yellow), not a No: the seller can pay in. */
+.nsa-sn-bad { border-color: var(--a-warn); }
+.nsa-sn-bad .nsa-sn-net, .nsa-sn-bad .nsa-sn-net dd { color: var(--a-warn); }
+.nsa-sn-short { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-warn-bg); color: var(--a-warn); font-size: 13px; font-weight: 600; }

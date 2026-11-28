@@ -133,7 +133,11 @@ export function analyseOnSale(deal) {
 
   const baseBudget = arv > 0 ? BASE_ARV_PCT * arv - fee - repairs : null;
   const exitBudget = bestExit ? bestExit.price - fee : null;
-  const { maxFromBase, maxFromExit, binding, maximumOffer } = maximumOfferFrom(baseBudget, exitBudget, costFn);
+  // Kobus's decision (DECISIONS "Corrections"): the 70% rule sets the maximum;
+  // the exits are shown for information. maxFromExit is kept for display only.
+  const { maxFromBase, maxFromExit } = maximumOfferFrom(baseBudget, exitBudget, costFn);
+  const maximumOffer = maxFromBase === null ? null : roundDown5k(maxFromBase);
+  const binding = maximumOffer === null ? null : "base";
 
   const offer = maximumOffer === null
     ? null

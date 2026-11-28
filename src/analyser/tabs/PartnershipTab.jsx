@@ -21,6 +21,7 @@ export default function PartnershipTab({ deal }) {
         <DialRow>
           <ScoreDial {...dialProps(d, "areaScore")} explainer="scores.area" />
           <ScoreDial {...dialProps(d, "conditionScore")} explainer="scores.condition" />
+          <ScoreDial {...dialProps(d, "occupancyScore")} size="sm" explainer="scores.occupancy" />
         </DialRow>
       </section>
       <MaximumPrice r={r} />

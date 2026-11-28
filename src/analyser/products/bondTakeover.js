@@ -76,7 +76,7 @@ export function maximumOffer(deal) {
 }
 
 // Bond instalment against the rent midpoint. Green at or below the midpoint,
-// amber up to 20% above it, red beyond. Price plays no part: a lower price
+// yellow (tone "amber", the shared warning colour) up to 20% above it, red beyond. Price plays no part: a lower price
 // doesn't change the instalment being taken over. null until both are entered.
 export function instalmentCheck(deal) {
   const instalment = toNum(deal?.bondInstalment);
@@ -133,7 +133,7 @@ function instalmentRule(c) {
     reason: c.tone === "red"
       ? `${body} (red beyond 20%). A lower price doesn't fix this.`
       : c.tone === "amber"
-        ? `${body} (amber up to 20%): an ordinary tenant wouldn't cover it if the tenant-buyer leaves`
+        ? `${body} (yellow up to 20%): an ordinary tenant wouldn't cover it if the tenant-buyer leaves`
         : body,
     value: c.pct,
   };

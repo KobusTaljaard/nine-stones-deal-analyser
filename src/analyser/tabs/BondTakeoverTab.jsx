@@ -44,12 +44,13 @@ function Gauges({ deal }) {
       <DialRow>
         <ScoreDial {...area} caption={area.caption ? `${area.caption} · depth of the rental and tenant-buyer pool` : "Depth of the rental and tenant-buyer pool"} explainer="bondTakeover.area" />
         <ScoreDial {...condition} explainer="bondTakeover.condition" />
+        <ScoreDial {...dialProps(deal, "occupancyScore")} size="sm" explainer="scores.occupancy" />
       </DialRow>
     </section>
   );
 }
 
-const TONE_WORD = { green: "Green", amber: "Amber", red: "Red" };
+const TONE_WORD = { green: "Green", amber: "Yellow", red: "Red" };
 
 function Instalment({ r }) {
   const c = r.instalment;
@@ -70,7 +71,7 @@ function Instalment({ r }) {
               ? "– instalment equals the rent midpoint"
               : `– instalment ${formatPct(Math.abs(c.pct))} ${c.over > 0 ? "above" : "below"} the rent midpoint`}
           </p>
-          <small className="nsb-note">Green at or below the midpoint, amber up to 20% above, red beyond. A lower price doesn't change this.</small>
+          <small className="nsb-note">Green at or below the midpoint, yellow up to 20% above, red beyond. A lower price doesn't change this.</small>
         </>
       ) : (
         <p className="nso-empty">Enter the bond instalment and the rent range.</p>
@@ -173,14 +174,14 @@ function CashYouNeed({ r }) {
               {c.arrears > 0 && <tr><th scope="row">Arrears</th><td>{rand(-c.arrears)}</td></tr>}
               <tr>
                 <th scope="row">Seller's equity<Explainer id="bondTakeover.sellerEquity" /><small>Paid to the seller at signing</small></th>
-                <td className={c.shortfall > 0 ? "nso-bad" : ""}>{rand(c.sellerEquity)}</td>
+                <td className={c.shortfall > 0 ? "nsb-warn-text" : ""}>{rand(c.sellerEquity)}</td>
               </tr>
               <tr><th scope="row">Recordal fee<Explainer id="recordalFee" /><small>Negotiated, payable within 6 months of occupation</small></th><td>{rand(c.recordalFee)}</td></tr>
               <tr className="total"><th scope="row">Cash you need</th><td>{rand(c.total)}</td></tr>
             </tbody>
           </table>
           {c.shortfall > 0 && (
-            <p className="nsb-short" role="alert">
+            <p className="nsb-short" role="note">
               Shortfall of {rand(c.shortfall)}: your price is below the bond balance plus arrears, so the seller
               has no equity. The seller must bring in {rand(c.shortfall)} (or the arrears must be cleared) before
               the bond can be taken over.

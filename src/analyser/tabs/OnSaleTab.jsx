@@ -49,7 +49,6 @@ function Offers({ r }) {
     ["Fee", r.marketValue < 1_000_000 ? "R100 000 below R1m market value" : "10% of market value", r.fee, "onSale.fee"],
     ["Repairs", "Ticked items on the Input tab", r.repairs, "repairs"],
     ["Base offer", "70% ARV − fee − repairs − your acquisition costs", r.maxFromBase, "onSale.baseOffer"],
-    ["Best exit less fee and costs", r.bestExit ? `${r.bestExit.label.split(" – ")[0]} − fee − your acquisition costs` : "No exit priced yet", r.maxFromExit, "onSale.exitCap"],
   ];
   return (
     <section className="nsa-section">
@@ -63,7 +62,7 @@ function Offers({ r }) {
             </tr>
           ))}
           <tr className="total">
-            <th scope="row">Maximum offer<Explainer id="onSale.maximumOffer" /><small>Lower of the two, rounded down to R5 000<Explainer id="rounding5k" /></small></th>
+            <th scope="row">Maximum offer<Explainer id="onSale.maximumOffer" /><small>Base offer, rounded down to R5 000<Explainer id="rounding5k" /></small></th>
             <td>{show(r.maximumOffer)}</td>
           </tr>
           {r.seller.price > 0 && (

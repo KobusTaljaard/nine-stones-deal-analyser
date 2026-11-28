@@ -43,5 +43,7 @@
 .nsb-band-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .nsb-band-ticks span:first-child { transform: none; }
 
-.nsb-short-box { border-color: var(--a-bad); }
-.nsb-short { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-bad-bg); color: var(--a-bad); font-size: 13px; font-weight: 600; }
+/* Seller shortfall is a warning, not a No (Kobus, 2026-11-28): the seller can pay in. */
+.nsb-short-box { border-color: var(--a-warn); }
+.nsb-warn-text { color: var(--a-warn); font-weight: 700; }
+.nsb-short { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-warn-bg); color: var(--a-warn); font-size: 13px; font-weight: 600; }

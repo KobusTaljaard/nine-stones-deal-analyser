@@ -4,7 +4,7 @@ import Explainer from "../explainers/Explainer.jsx";
 import "./sellerNet.css";
 
 // What the seller nets at Kobus's price. These are the seller's costs;
-// they never reduce Kobus's price. A shortfall shows in red.
+// they never reduce Kobus's price. A shortfall shows as a yellow warning: the seller can choose to pay in.
 export default function SellerNetBlock({ deal, price, title = "What the seller nets" }) {
   const s = sellerNet(deal, price);
   const short = s.net < 0;
@@ -31,7 +31,7 @@ export default function SellerNetBlock({ deal, price, title = "What the seller n
         </div>
       </dl>
       {short && (
-        <p className="nsa-sn-short" role="alert">
+        <p className="nsa-sn-short" role="note">
           Shortfall of {rand(s.shortfall)}: the seller must bring this in to cancel the bond and pay costs.
         </p>
       )}
