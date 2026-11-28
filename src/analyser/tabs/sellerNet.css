@@ -1,0 +1,12 @@
+/* Seller-net block. Uses the analyser tokens only. */
+.nsa-sn { border: 1px solid var(--a-line); border-radius: var(--a-radius); background: var(--a-surface); padding: 12px 14px; box-sizing: border-box; width: 100%; }
+.nsa-sn-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--a-ink); }
+.nsa-sn-rows { margin: 0; }
+.nsa-sn-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 14px; color: var(--a-ink-soft); }
+.nsa-sn-row dt { margin: 0; min-width: 0; }
+.nsa-sn-row dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--a-ink); }
+.nsa-sn-net { border-top: 1px solid var(--a-line); margin-top: 4px; padding-top: 8px; font-weight: 700; color: var(--a-ink); }
+.nsa-sn-net dd { font-weight: 700; }
+.nsa-sn-bad { border-color: var(--a-bad); }
+.nsa-sn-bad .nsa-sn-net, .nsa-sn-bad .nsa-sn-net dd { color: var(--a-bad); }
+.nsa-sn-short { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-bad-bg); color: var(--a-bad); font-size: 13px; font-weight: 600; }
