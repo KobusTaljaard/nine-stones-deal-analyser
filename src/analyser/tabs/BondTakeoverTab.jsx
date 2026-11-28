@@ -1,4 +1,192 @@
-// Bond takeover tab. Calculated only; nothing here is editable.
-export default function BondTakeoverTab() {
-  return <div className="nsa-placeholder">Bond takeover – coming soon.</div>;
+import { rand } from "../num.js";
+import { analyseBondTakeover, BAND_SCALE } from "../products/bondTakeover.js";
+import Verdict, { formatPct } from "./Verdict.jsx";
+import SellerNetBlock from "./SellerNetBlock.jsx";
+import ScoreDial, { DialRow, dialProps } from "./ScoreDial.jsx";
+import "./onSale.css";
+import "./bondTakeover.css";
+
+// Bond takeover tab (SPEC §5, §7). Calculated only; nothing here is editable.
+// Verdict on top, then the gauges, then every figure, whatever the verdict.
+// No transfer costs on this tab (DECISIONS round 2): the recordal fee is
+// Kobus's cost instead, under "Cash you need".
+export default function BondTakeoverTab({ deal }) {
+  const d = deal || {};
+  const r = analyseBondTakeover(d);
+  return (
+    <div className="nsa-stack">
+      <Verdict result={r} />
+      <Gauges deal={d} />
+      <Instalment r={r} />
+      <PriceChecks r={r} />
+      <MaximumOffer r={r} />
+      <CashYouNeed r={r} />
+      {r.offer > 0
+        ? <SellerNetBlock deal={d} price={r.offer} title="What the seller nets at your offer" />
+        : null}
+      {/* #13: tenant-buyer exit section (option fee, tenant-buyer rent,
+          monthly cash flow years 1–5) goes here, below the seller-net block. */}
+    </div>
+  );
+}
+
+const show = (n) => (n === null || n === undefined ? "—" : rand(n));
+
+// Area = depth of the rental and tenant-buyer pool; Condition = how much work
+// (a rent-ready budget, taken off the price as repairs).
+function Gauges({ deal }) {
+  const area = dialProps(deal, "areaScore");
+  const condition = dialProps(deal, "conditionScore");
+  return (
+    <section className="nsa-section" aria-label="Scores">
+      <DialRow>
+        <ScoreDial {...area} caption={area.caption ? `${area.caption} · depth of the rental and tenant-buyer pool` : "Depth of the rental and tenant-buyer pool"} />
+        <ScoreDial {...condition} />
+      </DialRow>
+    </section>
+  );
+}
+
+const TONE_WORD = { green: "Green", amber: "Amber", red: "Red" };
+
+function Instalment({ r }) {
+  const c = r.instalment;
+  return (
+    <section className="nsa-section">
+      <h3 className="nsa-section-title">Instalment vs rent</h3>
+      {c ? (
+        <>
+          <table className="nso-costs">
+            <tbody>
+              <tr><th scope="row">Bond instalment<small>Monthly, taken over as is</small></th><td>{rand(c.instalment)}</td></tr>
+              <tr><th scope="row">Rent midpoint<small>An ordinary tenant must cover it if the tenant-buyer leaves</small></th><td>{rand(c.midpoint)}</td></tr>
+            </tbody>
+          </table>
+          <p className={`nsb-chip nsb-tone-${c.tone}`}>
+            <strong>{TONE_WORD[c.tone]}</strong>{" "}
+            {c.over === 0
+              ? "– instalment equals the rent midpoint"
+              : `– instalment ${formatPct(Math.abs(c.pct))} ${c.over > 0 ? "above" : "below"} the rent midpoint`}
+          </p>
+          <small className="nsb-note">Green at or below the midpoint, amber up to 20% above, red beyond. A lower price doesn't change this.</small>
+        </>
+      ) : (
+        <p className="nso-empty">Enter the bond instalment and the rent range.</p>
+      )}
+    </section>
+  );
+}
+
+function PriceChecks({ r }) {
+  const p = r.priceVsMarket;
+  return (
+    <section className="nsa-section">
+      <h3 className="nsa-section-title">Price checks</h3>
+      {p ? (
+        <p className={`nsb-chip nsb-tone-${p.ok ? "green" : "red"}`}>
+          <strong>{p.ok ? "Within 90%" : "Above 90%"}</strong>{" "}
+          – the seller's {r.seller.label} is {formatPct(p.pct)} of market value (cap {rand(p.cap)})
+        </p>
+      ) : (
+        <p className="nso-empty">Enter market value and the asking price.</p>
+      )}
+      {r.band ? <BandBar band={r.band} /> : null}
+    </section>
+  );
+}
+
+// A horizontal bar of the price band, R300k to R2.3m, with a marker at
+// Kobus's price (clamped to the ends).
+function BandBar({ band }) {
+  const z = band.zone;
+  return (
+    <figure className="nsb-band">
+      <figcaption className="nsb-band-cap">
+        Your price {rand(band.price)}: <span className={`nsb-tone-text nsb-tone-${z.tone}`}>{z.label}</span>
+      </figcaption>
+      <div className="nsb-band-bar" role="img" aria-label={`Price band: ${rand(band.price)}, ${z.label}`}>
+        {band.segments.map((s) => (
+          <span
+            key={s.id}
+            className={`nsb-band-seg nsb-bg-${s.tone}${s.id === "over" ? " nsb-band-over" : ""}${s.id === z.id ? " on" : ""}`}
+            style={{ left: `${s.left}%`, width: `${s.width}%` }}
+            title={s.label}
+          />
+        ))}
+        <span className="nsb-band-marker" style={{ left: `${band.markerPct}%` }} />
+      </div>
+      <div className="nsb-band-ticks" aria-hidden="true">
+        <span style={{ left: "0%" }}>{rand(BAND_SCALE.min / 1000)}k</span>
+        <span style={{ left: `${band.segments.find((s) => s.id === "ideal").left}%` }}>R750k</span>
+        <span style={{ left: `${band.segments.find((s) => s.id === "over").left}%` }}>R2m</span>
+      </div>
+    </figure>
+  );
+}
+
+function MaximumOffer({ r }) {
+  return (
+    <section className="nsa-section">
+      <h3 className="nsa-section-title">Your offer</h3>
+      <table className="nso-costs">
+        <tbody>
+          <tr><th scope="row">90% of market value</th><td>{show(r.mvCap)}</td></tr>
+          <tr><th scope="row">Repairs<small>Ticked items on the Input tab</small></th><td>{r.repairs > 0 ? rand(-r.repairs) : rand(0)}</td></tr>
+          <tr className="total">
+            <th scope="row">Maximum offer<small>90% of market value − repairs, rounded down to R5 000</small></th>
+            <td>{show(r.maximumOffer)}</td>
+          </tr>
+          {r.seller.price > 0 && (
+            <tr>
+              <th scope="row">Seller's {r.seller.label}</th>
+              <td>{rand(r.seller.price)}</td>
+            </tr>
+          )}
+          {r.offer !== null && r.seller.price > 0 && (
+            <tr className="total">
+              <th scope="row">Offer<small>Never more than the seller asks</small></th>
+              <td>{rand(r.offer)}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function CashYouNeed({ r }) {
+  const c = r.cash;
+  return (
+    <section className={"nsa-section" + (c && c.shortfall > 0 ? " nsb-short-box" : "")}>
+      <h3 className="nsa-section-title">Cash you need</h3>
+      {c ? (
+        <>
+          <p className="nso-at">At your offer of {rand(c.price)}</p>
+          <table className="nso-costs">
+            <tbody>
+              <tr><th scope="row">Price</th><td>{rand(c.price)}</td></tr>
+              <tr><th scope="row">Bond balance<small>You take this over</small></th><td>{rand(-c.bondBalance)}</td></tr>
+              {c.arrears > 0 && <tr><th scope="row">Arrears</th><td>{rand(-c.arrears)}</td></tr>}
+              <tr>
+                <th scope="row">Seller's equity<small>Paid to the seller at signing</small></th>
+                <td className={c.shortfall > 0 ? "nso-bad" : ""}>{rand(c.sellerEquity)}</td>
+              </tr>
+              <tr><th scope="row">Recordal fee<small>Negotiated, payable within 6 months of occupation</small></th><td>{rand(c.recordalFee)}</td></tr>
+              <tr className="total"><th scope="row">Cash you need</th><td>{rand(c.total)}</td></tr>
+            </tbody>
+          </table>
+          {c.shortfall > 0 && (
+            <p className="nsb-short" role="alert">
+              Shortfall of {rand(c.shortfall)}: your price is below the bond balance plus arrears, so the seller
+              has no equity. The seller must bring in {rand(c.shortfall)} (or the arrears must be cleared) before
+              the bond can be taken over.
+            </p>
+          )}
+          <small className="nsb-note">No transfer costs on a bond takeover. The recordal fee doesn't change the maximum offer or the Yes/No.</small>
+        </>
+      ) : (
+        <p className="nso-empty">Shown once there is an offer price.</p>
+      )}
+    </section>
+  );
 }
